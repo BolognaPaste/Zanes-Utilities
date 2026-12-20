@@ -20,7 +20,7 @@ gethostname = "1"
 getrandom = "0.3"
 hkdf = "0.12"
 httparse = "1"
-if-addrs = "0.15"
+if-addrs = "0.16"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
 raw-window-handle = "0.6"
 regex = "1"
