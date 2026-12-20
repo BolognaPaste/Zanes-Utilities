@@ -1,0 +1,80 @@
+[package]
+name = "zanes-utilities"
+version = "3.0.0-alpha.1"
+edition = "2024"
+rust-version = "1.95"
+description = "Zane's Utilities, native (Rust + egui) rewrite"
+license = "GPL-3.0-or-later"
+publish = false
+
+[[bin]]
+name = "zanes-utilities"
+path = "src/main.rs"
+
+[dependencies]
+aes-gcm = "0.10"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "accesskit"] }
+gethostname = "1"
+getrandom = "0.3"
+hkdf = "0.12"
+httparse = "1"
+if-addrs = "0.15"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+raw-window-handle = "0.6"
+regex = "1"
+rfd = "0.18"
+roxmltree = "0.21"
+russh = { version = "0.66.2", default-features = false, features = ["ring", "cipher-aes-ctr", "cipher-aes-gcm", "key-ecdsa", "key-encryption", "key-rsa", "kex-ecdh", "kex-mlkem"] }
+russh-sftp = "4"
+tokio = { version = "1", features = ["rt", "fs", "net", "sync", "macros", "io-util", "time"] }
+vt100 = "0.18"
+scrypt = { version = "0.11", default-features = false }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha1 = "0.10"
+sha2 = "0.10"
+subtle = "2.6.1"
+unicode-normalization = "0.1.26"
+ureq = { version = "3", default-features = false, features = ["rustls"] }
+zeroize = "1.9.1"
+
+[target.'cfg(windows)'.dependencies]
+adblock = { version = "0.13.9", default-features = false, features = ["embedded-domain-resolver", "full-regex-handling"] }
+wry = { version = "0.57.1", default-features = false }
+webview2-com = "0.39.1"
+url = "2.5"
+windows = { version = "0.62.2", default-features = false, features = ["Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_Variant", "Win32_System_UpdateAgent", "Win32_System_Restore", "Win32_System_Wmi", "Win32_System_Rpc"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_WinTrust", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Threading", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[profile.release]
+opt-level = 2
+strip = true
+lto = "thin"
+
+[dev-dependencies]
+egui_kittest = { version = "0.37", default-features = false }
+
+# The vault's key derivation (scrypt with 256 MB of memory) and its AES-GCM take minutes unoptimised, so these
+# crates stay optimised in debug builds and tests.
+[profile.dev.package.scrypt]
+opt-level = 3
+[profile.dev.package.salsa20]
+opt-level = 3
+[profile.dev.package.pbkdf2]
+opt-level = 3
+[profile.dev.package.hmac]
+opt-level = 3
+[profile.dev.package.sha2]
+opt-level = 3
+[profile.dev.package.aes]
+opt-level = 3
+[profile.dev.package.aes-gcm]
+opt-level = 3
+[profile.dev.package.ghash]
+opt-level = 3
+[profile.dev.package.polyval]
+opt-level = 3
+[profile.dev.package.ctr]
+opt-level = 3

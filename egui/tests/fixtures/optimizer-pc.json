@@ -1,0 +1,15 @@
+{
+  "cpu": { "name": "Intel(R) Core(TM) i7-12700H", "cores": 14, "threads": 20, "mhz": 2300 },
+  "ram": { "gb": 15.7, "sticks": 1, "mhz": 2666, "type": 26 },
+  "gpus": [
+    { "name": "Intel(R) Iris(R) Xe Graphics", "vram": 0.1, "drv": "31.0.101.5186", "date": "2025-06-01", "w": 1920, "h": 1080, "hz": 144 },
+    { "name": "NVIDIA GeForce RTX 4060 Laptop GPU", "vram": 8, "drv": "32.0.15.6094", "date": "2024-08-14", "w": 0, "h": 0, "hz": 0 }
+  ],
+  "disks": [
+    { "name": "Samsung SSD 980 1TB", "type": "SSD", "bus": "NVMe", "gb": 1000 },
+    { "name": "ST1000LM035", "type": "HDD", "bus": "SATA", "gb": 1000 }
+  ],
+  "os": "Microsoft Windows 11 Home",
+  "laptop": true,
+  "hags": 2
+}

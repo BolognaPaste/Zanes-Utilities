@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FGenericCrashContext>
+  <RuntimeProperties>
+    <CrashVersion>3</CrashVersion>
+    <CrashGUID>UECC-Windows-4B1F0C2A4E7D9A3355AA10B2C3D4E5F6_0000</CrashGUID>
+    <IsEnsure>false</IsEnsure>
+    <CrashType>GPUCrash</CrashType>
+    <ErrorMessage>GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding</ErrorMessage>
+    <SecondsSinceStart>42</SecondsSinceStart>
+    <GameName>UE-StarRunner</GameName>
+    <ExecutableName>StarRunner-Win64-Shipping</ExecutableName>
+    <BuildConfiguration>Shipping</BuildConfiguration>
+    <PlatformFullName>Win64 [Windows 11 (23H2) [10.0.22631.4317]  64b]</PlatformFullName>
+    <EngineVersion>5.4.4-35576357+++UE5+Release-5.4</EngineVersion>
+    <CommandLine>-dx12   -fullscreen</CommandLine>
+    <Misc.CPUBrand>Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz</Misc.CPUBrand>
+    <Misc.PrimaryGPUBrand>NVIDIA GeForce RTX 3060</Misc.PrimaryGPUBrand>
+    <Misc.AnticheatEnabled>True</Misc.AnticheatEnabled>
+    <MemoryStats.TotalPhysical>17095237632</MemoryStats.TotalPhysical>
+    <MemoryStats.AvailablePhysical>812345678</MemoryStats.AvailablePhysical>
+    <MemoryStats.bIsOOM>true</MemoryStats.bIsOOM>
+    <MemoryStats.OOMAllocationSize>268435456</MemoryStats.OOMAllocationSize>
+    <CallStack>ntdll!RtlUserThreadStart
+KERNELBASE!RaiseException
+nvwgf2umx!NvAPI_Thunk
+StarRunner-Win64-Shipping!FD3D12DynamicRHI::Tick [D:\build\D3D12RHI.cpp:1204]
+StarRunner-Win64-Shipping 0x00007ff6a0000000 + 1a2b3c
+not a frame line at all</CallStack>
+    <PCallStack>StarRunner-Win64-Shipping 0x00007ff6a0000000 + 1a2b3c</PCallStack>
+  </RuntimeProperties>
+  <EnabledPlugins>
+    <Plugin>{"Version":1,"FriendlyName":"ReShade Bridge","Module":"reshade64.dll"}</Plugin>
+    <Plugin>{"Version":1,"FriendlyName":"Niagara"}</Plugin>
+    <Plugin>{"Version":1,"FriendlyName":"ReShade Bridge","Module":"reshade64.dll"}</Plugin>
+  </EnabledPlugins>
+</FGenericCrashContext>
