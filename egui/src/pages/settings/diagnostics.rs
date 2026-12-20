@@ -100,7 +100,7 @@ impl Diagnostics {
             ui.ctx().request_repaint_after(Duration::from_millis(100))
         }
         let idle = self.picker.is_none() && self.writing.is_none();
-        ui.label(theme::muted("Review the report before saving a local copy. It includes app and system details, memory, timings and the list of tools. It excludes logs, accounts, file paths and settings."));
+        ui.label(theme::muted("Review system details and timings before saving. Accounts, logs, paths and settings are excluded."));
         ui.add_space(6.);
         ui.add_enabled_ui(idle, |ui| {
             ui.horizontal_wrapped(|ui| {

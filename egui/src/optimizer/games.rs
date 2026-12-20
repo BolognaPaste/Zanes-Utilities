@@ -106,10 +106,14 @@ impl Optimizer {
     }
 
     fn checked_copy(&self, key: &str, entry: &Original) -> Result<Vec<u8>, String> {
-        if id(&entry.file) != key
-            || entry.copy != self.games_dir().join(format!("{key}.bak"))
-            || !fs::symlink_metadata(&entry.copy).is_ok_and(|m| m.is_file() && !m.is_symlink())
-        {
+        if id(&entry.file) != key {
+            return Err("Original backup missing or invalid".into());
+        }
+        let original = self.games_dir().join(format!("{key}.bak"));
+        if self.protection().is_database() {
+            return self.protection().read(&original).map_err(|e| e.to_string());
+        }
+        if entry.copy != original || !fs::symlink_metadata(&entry.copy).is_ok_and(|m| m.is_file() && !m.is_symlink()) {
             return Err("Original backup missing or invalid".into());
         }
         fs::read(&entry.copy).map_err(|e| e.to_string())
@@ -125,11 +129,16 @@ impl Optimizer {
             self.checked_copy(&key, entry)?;
         } else {
             let copy = self.games_dir().join(format!("{key}.bak"));
-            create(&copy, text.as_bytes()).map_err(|e| e.to_string())?;
+            if self.protection().is_database() {
+                self.protection().create_record(&copy, text.as_bytes())
+            } else {
+                create(&copy, text.as_bytes())
+            }
+            .map_err(|e| e.to_string())?;
             data.bak.insert(key.clone(), Original { file: file.to_owned(), copy: copy.clone() });
             if let Err(e) = self.save(&self.games_path(), data) {
                 data.bak.remove(&key);
-                let _ = fs::remove_file(copy);
+                let _ = self.protection().remove(&copy);
                 return Err(e);
             }
         }
@@ -186,7 +195,7 @@ impl Optimizer {
                 && let Ok(bytes) = self.checked_copy(key, entry)
                 && replace(&entry.file, &bytes).is_ok()
             {
-                restored.push(entry.copy.clone());
+                restored.push(self.games_dir().join(format!("{key}.bak")));
                 false
             } else {
                 failed.push(entry.file.display().to_string());
@@ -195,7 +204,7 @@ impl Optimizer {
         });
         self.save(&self.games_path(), &data)?;
         for copy in restored {
-            fs::remove_file(&copy).map_err(|e| format!("Restored settings but could not remove {}. {e}", copy.display()))?;
+            self.protection().remove(&copy).map_err(|e| format!("Restored settings but could not remove {}. {e}", copy.display()))?;
         }
         if !failed.is_empty() {
             return Err(format!("Could not restore {}. Check the backup and close the game before retrying.", failed.join(", ")));

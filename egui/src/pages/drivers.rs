@@ -487,43 +487,76 @@ impl Drivers {
         let ctx = ui.ctx().clone();
         let mut download = None;
         let busy = self.busy();
-        egui::ScrollArea::vertical().id_salt("driver-vendors").auto_shrink(false).show(ui,|ui|{
- ui.set_width(ui.available_width()-10.);
- theme::card().show(ui,|ui|{
- ui.set_width(ui.available_width());theme::heading(ui,"Manufacturer releases");
- ui.label(theme::muted("Compare graphics, Wi-Fi, Bluetooth and chipset versions with NVIDIA, AMD and Intel. Check your PC maker’s page for model-specific drivers."));
- ui.add_space(5.);
- if ui.add_enabled(!busy,theme::primary_button("Check manufacturers")).clicked(){self.vendors(&ctx)}
- });
- if let Some(installer)=&self.installer{
- theme::card().show(ui,|ui|{
- theme::tag(ui,"Verified • NVIDIA Corporation",theme::pal().ok);
- ui.label(installer.path().display().to_string());
- if ui.add_enabled(!busy&&!self.preview,egui::Button::new("Run installer")).clicked(){self.confirm=Some(Confirm::Launch)}
- });
- }
- let Some(rows)=&self.vendors else{return};
- let newer=rows.iter().filter(|f|f.status==Status::Newer).count();
- let manual=rows.iter().filter(|f|matches!(f.status,Status::Unknown|Status::Manual)).count();
- ui.label(theme::muted(format!("{newer} newer version{}   ·   {manual} to check manually",if newer==1{""}else{"s"})));
- let mut last="";
- for f in rows{
- if last!=f.category{last=f.category;ui.add_space(5.);theme::section(ui,last);}
- theme::inset().show(ui,|ui|{
- ui.set_width(ui.available_width());
- let p=theme::pal();
- let (label,tint)=match f.status{Status::Newer=>("Newer version",p.accent),Status::Current=>("Up to date",p.ok),Status::Manual=>("Check manually",p.muted),Status::Unknown=>("Could not compare",p.warn)};
- ui.horizontal_wrapped(|ui|{theme::tag(ui,label,tint);ui.label(theme::strong(&f.name));});
- let parts:Vec<_>=[("Installed",&f.installed),("Latest",&f.latest),("Released",&f.released)].into_iter().filter(|(_,s)|!s.is_empty()).map(|(k,v)|format!("{k}  {v}")).collect();
- if !parts.is_empty(){ui.label(theme::muted(parts.join("   ·   ")));}
- if !f.note.is_empty(){ui.label(theme::muted(&f.note).size(13.));}
- ui.horizontal_wrapped(|ui|{
- if let Some(url)=&f.download&&ui.add_enabled(!busy&&!self.preview,egui::Button::new(format!("Download {}  {}",f.latest,f.size))).clicked(){download=Some(url.clone());}
- if !f.page.is_empty(){ui.hyperlink_to("Open support page",&f.page);}
- });
- });
- }
- });
+        egui::ScrollArea::vertical().id_salt("driver-vendors").auto_shrink(false).show(ui, |ui| {
+            ui.set_width(ui.available_width() - 10.);
+            theme::card().show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                theme::heading(ui, "Manufacturer releases");
+                ui.label(theme::muted("Check vendor versions or visit your PC maker for model-specific drivers."));
+                ui.add_space(5.);
+                if ui.add_enabled(!busy, theme::primary_button("Check manufacturers")).clicked() {
+                    self.vendors(&ctx)
+                }
+            });
+            if let Some(installer) = &self.installer {
+                theme::card().show(ui, |ui| {
+                    theme::tag(ui, "Verified • NVIDIA Corporation", theme::pal().ok);
+                    ui.label(installer.path().display().to_string());
+                    if ui.add_enabled(!busy && !self.preview, egui::Button::new("Run installer")).clicked() {
+                        self.confirm = Some(Confirm::Launch)
+                    }
+                });
+            }
+            let Some(rows) = &self.vendors else { return };
+            let newer = rows.iter().filter(|f| f.status == Status::Newer).count();
+            let manual = rows.iter().filter(|f| matches!(f.status, Status::Unknown | Status::Manual)).count();
+            ui.label(theme::muted(format!("{newer} newer version{}   ·   {manual} to check manually", if newer == 1 { "" } else { "s" })));
+            let mut last = "";
+            for f in rows {
+                if last != f.category {
+                    last = f.category;
+                    ui.add_space(5.);
+                    theme::section(ui, last);
+                }
+                theme::inset().show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    let p = theme::pal();
+                    let (label, tint) = match f.status {
+                        Status::Newer => ("Newer version", p.accent),
+                        Status::Current => ("Up to date", p.ok),
+                        Status::Manual => ("Check manually", p.muted),
+                        Status::Unknown => ("Could not compare", p.warn),
+                    };
+                    ui.horizontal_wrapped(|ui| {
+                        theme::tag(ui, label, tint);
+                        ui.label(theme::strong(&f.name));
+                    });
+                    let parts: Vec<_> = [("Installed", &f.installed), ("Latest", &f.latest), ("Released", &f.released)]
+                        .into_iter()
+                        .filter(|(_, s)| !s.is_empty())
+                        .map(|(k, v)| format!("{k}  {v}"))
+                        .collect();
+                    if !parts.is_empty() {
+                        ui.label(theme::muted(parts.join("   ·   ")));
+                    }
+                    if !f.note.is_empty() {
+                        ui.label(theme::muted(&f.note).size(13.));
+                    }
+                    ui.horizontal_wrapped(|ui| {
+                        if let Some(url) = &f.download
+                            && ui
+                                .add_enabled(!busy && !self.preview, egui::Button::new(format!("Download {}  {}", f.latest, f.size)))
+                                .clicked()
+                        {
+                            download = Some(url.clone());
+                        }
+                        if !f.page.is_empty() {
+                            ui.hyperlink_to("Open support page", &f.page);
+                        }
+                    });
+                });
+            }
+        });
         if let Some(url) = download {
             self.installer = None;
             self.work(&ctx, "Starting NVIDIA download…", move |send| {

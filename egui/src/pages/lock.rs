@@ -8,7 +8,7 @@ use std::time::{Duration, Instant};
 use eframe::egui::{self, Button, ComboBox, FontId, Label, Margin, RichText, Ui, vec2};
 use zanes_utilities::history::now_ms;
 use zanes_utilities::keystore::MIN_PW;
-use zanes_utilities::lock::{AUTO_MINUTES, AppLock, MIN_LEN, Refused, system_idle_ms};
+use zanes_utilities::lock::{AUTO_MINUTES, AppLock, Refused, system_idle_ms};
 use zanes_utilities::protect::{Method, Protection};
 
 use super::{Secret, dialog};
@@ -251,6 +251,7 @@ impl LockPage {
         let password = self.password.take();
         match self.lock.unlock(&password, now_ms()) {
             Ok(()) => {
+                self.sync_auto();
                 self.shared().locked = false;
                 self.error = None;
             }
@@ -332,8 +333,9 @@ impl LockPage {
 
     fn turn_on(&mut self) {
         let (first, again) = (self.forms.new.take(), self.forms.new_again.take());
-        if first.encode_utf16().count() < MIN_LEN {
-            return self.say(format!("Use at least {MIN_LEN} characters."), true);
+        let min = self.lock.min_len();
+        if first.encode_utf16().count() < min {
+            return self.say(format!("Use at least {min} characters."), true);
         }
         if *first != *again {
             return self.say("The two passwords do not match.", true);
@@ -414,10 +416,7 @@ impl LockPage {
     pub fn settings_card(&mut self, ui: &mut Ui) -> bool {
         let mut lock_now = false;
         let p = theme::pal();
-        ui.label(theme::muted(
-            "Lock the whole app behind a password. It asks for the password every time the app opens, and whenever you press the \
-             padlock at the top of the menu (or Ctrl+L).",
-        ));
+        ui.label(theme::muted("Set an app password to move your profile between PCs. Press Ctrl+L to lock."));
         ui.add_space(6.0);
         let (status, color) =
             if self.enabled() { ("App lock is on", p.ok) } else { ("App lock is off. Anyone who opens the app can use it.", p.muted) };
@@ -429,6 +428,9 @@ impl LockPage {
             secret.edit(ui, "", true);
         };
         if !self.enabled() {
+            if self.lock.protection().is_database() {
+                ui.label(theme::muted("Use at least 8 characters. There is no password reset."));
+            }
             labelled(ui, "New password", &mut self.forms.new);
             labelled(ui, "Repeat password", &mut self.forms.new_again);
             ui.add_space(4.0);
@@ -462,8 +464,10 @@ impl LockPage {
                 self.ask_change(ui.ctx());
             }
 
-            // The data password cannot be taken off here: the saved data would have nothing left to protect it.
-            if !self.lock.data_password() {
+            if self.lock.protection().is_database() {
+                ui.label(theme::muted("Removing the password binds your profile to this PC and Windows account."));
+            }
+            if !self.lock.data_password() || self.lock.protection().is_database() {
                 theme::heading(ui, "Turn off app lock");
                 labelled(ui, "Current password", &mut self.forms.remove_current);
                 ui.add_space(4.0);
@@ -474,40 +478,7 @@ impl LockPage {
         }
         show_note(ui, self.note.as_ref(), self.later.is_some());
         ui.add_space(8.0);
-        ui.label(
-            theme::muted(
-                "The lock keeps other people out of this app. Your saved data is encrypted separately (see Data protection); the \
-                 Encrypted vault keeps its own password, and an open vault is locked too whenever the app locks.",
-            )
-            .size(12.5),
-        );
-        if self.lock.data_password() {
-            ui.add(
-                Label::new(
-                    theme::muted(format!(
-                        "This password also protects your saved data, so it cannot be turned off here (use Data protection to go \
-                     back to your Windows account). Forgot it? Nothing can be recovered: the only way back in is to delete the files \
-                     {} and {} from this folder (the second holds the same password for the lock), which makes the app start fresh, \
-                     and the old saved data is lost for good: {}",
-                        zanes_utilities::keystore::LOC,
-                        zanes_utilities::lock::FILE,
-                        self.lock.dir().display()
-                    ))
-                    .size(12.5),
-                )
-                .wrap(),
-            );
-        } else if self.enabled() {
-            ui.add(
-                Label::new(theme::muted(format!(
-                    "Forgot the password? There is no reset. The lock can only be taken off by deleting the file {} from this folder: {}",
-                    zanes_utilities::lock::FILE,
-                    self.lock.dir().display()
-                ))
-                .size(12.5))
-                .wrap(),
-            );
-        }
+        ui.label(theme::muted("Lost passwords cannot be recovered. Vaults use separate passwords.").size(12.5));
         lock_now
     }
 
@@ -562,12 +533,9 @@ impl LockPage {
         match self.lock.use_windows(&current, now_ms()) {
             Ok(()) => {
                 self.forms.clear();
-                self.say_data(
-                    "Done. The keys are protected by your Windows account again. The app lock keeps the same password; change or \
-                     remove it in the App lock section.",
-                    false,
-                );
-                self.toasts.add("Data is now protected by your Windows account", true);
+                self.say_data("Windows protection restored.", false);
+                self.sync_auto();
+                self.toasts.add("Windows protection restored", true);
             }
             Err(refused) => self.say_data(refused.message(), true),
         }
@@ -576,28 +544,11 @@ impl LockPage {
     /// The Data protection card's contents.
     pub fn data_protection_card(&mut self, ui: &mut Ui) {
         let p = theme::pal();
-        ui.add(
-            Label::new(theme::muted(
-                "Data protection covers scan history, shredding stats, settings, saved SSH profiles, chat data, the game library \
-                 and optimizer backups. WebView2 site data, captures, downloads and exported reports are stored separately.",
-            ))
-            .wrap(),
-        );
-        ui.add_space(6.0);
         let status = self.lock.protection().status();
-        let two = " Saved data is encrypted twice with AES-256-GCM, and the keys move to a new place each time the app starts.";
-        let (text, color) = match (status.on || status.pending, status.method) {
-            (true, Method::Password) => (format!("Active.{two} The keys are locked with your own password."), p.ok),
-            (true, Method::Windows) => (format!("Active.{two} The keys are protected by your Windows account."), p.ok),
-            (true, _) => (
-                "Active, but Windows could not protect the keys on this PC, so they are kept in a private file next to the data. \
-                 The data is still encrypted twice."
-                    .to_owned(),
-                p.warn,
-            ),
-            (false, _) => {
-                ("Not active: encryption could not start, so data is saved the normal way. Restart the app to try again.".to_owned(), p.bad)
-            }
+        let (text, color) = match status.method {
+            Method::Password => ("Encrypted with your app password", p.ok),
+            Method::Windows => ("Bound to this PC and Windows account", p.ok),
+            Method::Plain | Method::Off => ("Device protection unavailable", p.warn),
         };
         ui.add(Label::new(RichText::new(text).font(FontId::new(14.5, theme::bold())).color(color)).wrap());
         ui.add_space(4.0);
@@ -606,16 +557,18 @@ impl LockPage {
             ui.label(theme::strong(label).size(12.5));
             secret.edit(ui, "", true);
         };
+        if self.lock.protection().is_database() {
+            ui.label(theme::muted("Zanes.zudb stores your encrypted profile. Browser data, downloads and exports stay separate."));
+            ui.label(theme::muted(if self.lock.data_password() {
+                "Close the app before copying the database. Use App lock to change or remove the password."
+            } else {
+                "Turn on App lock before moving the database or replacing hardware."
+            }));
+            return;
+        }
         if status.on && status.method != Method::Password {
             theme::heading(ui, "Use a password instead of your Windows account");
-            ui.add(
-                Label::new(theme::muted(
-                    "Nothing can then be opened without the password, even by a program running as you. The app asks for it every \
-                     time it opens (it becomes your app lock password too), and opening takes about half a second longer. If it is \
-                     forgotten, the saved data cannot be recovered.",
-                ))
-                .wrap(),
-            );
+            ui.add(Label::new(theme::muted("You’ll need this password to open the app. There is no recovery.")).wrap());
             if self.enabled() {
                 labelled(ui, "Current app lock password", &mut self.forms.data_current);
             }
@@ -627,13 +580,7 @@ impl LockPage {
             }
         } else if status.on {
             theme::heading(ui, "Go back to your Windows account");
-            ui.add(
-                Label::new(theme::muted(
-                    "The keys are protected by Windows again and the app no longer needs the password to open its saved data. To \
-                     change the password, use the App lock section.",
-                ))
-                .wrap(),
-            );
+            ui.add(Label::new(theme::muted("Use Windows to protect your saved data.")).wrap());
             labelled(ui, "Current password", &mut self.forms.data_back);
             ui.add_space(4.0);
             if ui.add_enabled(!self.busy(), Button::new("Use my Windows account")).clicked() {
@@ -642,19 +589,6 @@ impl LockPage {
         }
         show_note(ui, self.data_note.as_ref(), self.later.is_some());
         ui.add_space(8.0);
-        ui.add(
-            Label::new(
-                theme::muted(
-                    "The limit with the Windows account: a program running as you while you are signed in can ask Windows for the \
-                     key, as this app does. A password closes that gap. Moving the keys and the look-alike decoy files only make a \
-                     copied folder harder to work with; the protection itself is the Windows account or the password. The app \
-                     lock's own file is not encrypted: it holds only a scrypt hash of the password. Vault files keep their own \
-                     password.",
-                )
-                .size(12.5),
-            )
-            .wrap(),
-        );
     }
 
     /// Draws the lock's corner messages.
@@ -971,14 +905,12 @@ mod tests {
         assert!(!harness.state().locked());
     }
 
-    const TWO: &str = " Saved data is encrypted twice with AES-256-GCM, and the keys move to a new place each time the app starts.";
-
     #[test]
     fn the_data_password_from_the_settings_card_to_the_lock_screen_and_back() {
         let sandbox = Sandbox::new("data");
         let page = LockPage::with_watch(&sandbox.0, WATCH_EVERY, never_idle, Protection::start(&sandbox.0));
         let mut harness = harness(page);
-        harness.get_by_label(&format!("Active.{TWO} The keys are protected by your Windows account."));
+        harness.get_by_label("Bound to this PC and Windows account");
         assert!(!harness.state().locked());
 
         type_into(&mut harness, |p| &mut p.forms.data_new, "short");
@@ -994,7 +926,7 @@ mod tests {
         harness.get_by_label("Working\u{2026} this takes a moment.");
         harness.run_steps(4);
         harness.get_by_label("Done. The app will ask for this password every time it opens, and it is now your app lock password too.");
-        harness.get_by_label(&format!("Active.{TWO} The keys are locked with your own password."));
+        harness.get_by_label("Encrypted with your app password");
         assert!(harness.state().enabled() && harness.state().lock.data_password());
         assert!(sandbox.0.join(zanes_utilities::lock::FILE).exists(), "the app lock got the same password");
         assert!(harness.state().forms.data_new.text.is_empty(), "the typed password does not stay in the form");
@@ -1025,10 +957,7 @@ mod tests {
         type_into(&mut harness, |p| &mut p.forms.data_back, "correct horse");
         harness.get_by_label("Use my Windows account").click();
         harness.run_steps(5);
-        harness.get_by_label(
-            "Done. The keys are protected by your Windows account again. The app lock keeps the same password; change or remove it \
-             in the App lock section.",
-        );
+        harness.get_by_label("Windows protection restored.");
         assert!(!harness.state().lock.data_password());
         assert!(harness.state().enabled(), "the app lock stays on");
         harness.get_by_label("Remove password");

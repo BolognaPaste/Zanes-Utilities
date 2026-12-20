@@ -22,7 +22,65 @@ pub struct Filter {
     pub blocked: Cell<u64>,
 }
 impl Filter {
-    fn matches(&self, url: &str, source: &str, kind: &str, method: &str) -> bool {
+    pub fn attach(self: Rc<Self>, view: &WebView) -> windows::core::Result<()> {
+        let f = self;
+        let core = view.webview();
+        let mut token = 0;
+        // SAFETY: the view owns the handler on its UI thread. take_pwstr frees each returned string.
+        unsafe {
+            let env = view.environment();
+            core.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
+            core.add_WebResourceRequested(
+                &WebResourceRequestedEventHandler::create(Box::new(move |sender, args| {
+                    if let (Some(sender), Some(a)) = (sender, args)
+                        && f.enabled.get()
+                    {
+                        let req = a.Request()?;
+                        let mut ptr = PWSTR::null();
+                        req.Uri(&mut ptr)?;
+                        let url = take_pwstr(ptr);
+                        req.Method(&mut ptr)?;
+                        let method = take_pwstr(ptr);
+                        sender.Source(&mut ptr)?;
+                        let source = take_pwstr(ptr);
+                        let mut c = COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL;
+                        a.ResourceContext(&mut c)?;
+                        if f.matches(&url, &source, kind(c), &method) {
+                            f.blocked.set(f.blocked.get() + 1);
+                            let response = env.CreateWebResourceResponse(None, 403, w!("Blocked"), w!("Content-Length: 0"))?;
+                            a.SetResponse(&response)?;
+                        }
+                    }
+                    Ok(())
+                })),
+                &mut token,
+            )?;
+        }
+        Ok(())
+    }
+    pub fn cosmetic(&self, view: &WebView) {
+        if self.enabled.get()
+            && let Some(engine) = self.engine.borrow().as_ref()
+            && let Ok(url) = view.url()
+        {
+            // Restrict cosmetic filters to selectors. Never run scripts from a list.
+            let rules = engine.url_cosmetic_resources(&url);
+            let selectors: Vec<_> = rules.hide_selectors.iter().filter(|s| !s.contains(['{', '}', '@'])).collect();
+            if !selectors.is_empty() {
+                let json = serde_json::to_string(&selectors).unwrap();
+                let _ = view.evaluate_script(&format!(
+                    r#"(()=>{{
+                                const style=document.createElement('style');
+                                document.head.append(style);
+                                for(const s of {json}){{
+                                    try{{style.sheet.insertRule(s+'{{display:none!important}}')}}catch{{}}
+                                }}
+                            }})()"#
+                ));
+            }
+        }
+    }
+    pub(crate) fn matches(&self, url: &str, source: &str, kind: &str, method: &str) -> bool {
         if !self.enabled.get() {
             return false;
         }
@@ -122,33 +180,7 @@ impl Browser {
                 &mut token,
             )?;
             if let Some(f) = filter.clone() {
-                let env = view.environment();
-                core.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
-                core.add_WebResourceRequested(
-                    &WebResourceRequestedEventHandler::create(Box::new(move |sender, args| {
-                        if let (Some(sender), Some(a)) = (sender, args)
-                            && f.enabled.get()
-                        {
-                            let req = a.Request()?;
-                            let mut ptr = PWSTR::null();
-                            req.Uri(&mut ptr)?;
-                            let url = take_pwstr(ptr);
-                            req.Method(&mut ptr)?;
-                            let method = take_pwstr(ptr);
-                            sender.Source(&mut ptr)?;
-                            let source = take_pwstr(ptr);
-                            let mut c = COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL;
-                            a.ResourceContext(&mut c)?;
-                            if f.matches(&url, &source, kind(c), &method) {
-                                f.blocked.set(f.blocked.get() + 1);
-                                let response = env.CreateWebResourceResponse(None, 403, w!("Blocked"), w!("Content-Length: 0"))?;
-                                a.SetResponse(&response)?;
-                            }
-                        }
-                        Ok(())
-                    })),
-                    &mut token,
-                )?;
+                f.attach(&view)?;
             }
         }
         view.load_url(url)?;
@@ -169,27 +201,8 @@ impl Browser {
                     use std::io::Write;
                     let _ = writeln!(std::io::stdout(), "FMHY navigation {ok}");
                     self.error = !ok;
-                    if ok
-                        && let Some(f) = &self.filter
-                        && f.enabled.get()
-                        && let Some(engine) = f.engine.borrow().as_ref()
-                        && let Ok(url) = self.view.url()
-                    {
-                        // Restrict cosmetic filters to selectors. Never run scripts from a list.
-                        let rules = engine.url_cosmetic_resources(&url);
-                        let selectors: Vec<_> = rules.hide_selectors.iter().filter(|s| !s.contains(['{', '}', '@'])).collect();
-                        if !selectors.is_empty() {
-                            let json = serde_json::to_string(&selectors).unwrap();
-                            let _ = self.view.evaluate_script(&format!(
-                                r#"(()=>{{
-                                const style=document.createElement('style');
-                                document.head.append(style);
-                                for(const s of {json}){{
-                                    try{{style.sheet.insertRule(s+'{{display:none!important}}')}}catch{{}}
-                                }}
-                            }})()"#
-                            ));
-                        }
+                    if ok && let Some(f) = &self.filter {
+                        f.cosmetic(&self.view);
                     }
                 }
                 Event::Link(u) => {

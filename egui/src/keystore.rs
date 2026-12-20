@@ -199,7 +199,7 @@ fn kdf(password: &str, salt: &[u8], cost: Cost) -> Option<Kek> {
 }
 
 /// AES-256-GCM in the original's layout: nonce, tag, then the ciphertext.
-fn gcm_seal(key: &[u8; 32], aad: &[u8], plain: &[u8]) -> Option<Vec<u8>> {
+pub(crate) fn gcm_seal(key: &[u8; 32], aad: &[u8], plain: &[u8]) -> Option<Vec<u8>> {
     let mut iv = [0u8; 12];
     random_bytes(&mut iv).ok()?;
     let sealed = Aes256Gcm::new(key.into()).encrypt(Nonce::from_slice(&iv), Payload { msg: plain, aad }).ok()?;
@@ -211,7 +211,7 @@ fn gcm_seal(key: &[u8; 32], aad: &[u8], plain: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-fn gcm_open(key: &[u8; 32], aad: &[u8], sealed: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
+pub(crate) fn gcm_open(key: &[u8; 32], aad: &[u8], sealed: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
     if sealed.len() < 28 {
         return None;
     }
@@ -264,22 +264,24 @@ fn rel_ok(rel: &str) -> bool {
 }
 
 #[cfg(windows)]
-mod dpapi {
+pub(crate) mod dpapi {
     use windows_sys::Win32::Foundation::LocalFree;
     use windows_sys::Win32::Security::Cryptography::{CRYPT_INTEGER_BLOB, CRYPTPROTECT_UI_FORBIDDEN, CryptProtectData, CryptUnprotectData};
     use zeroize::Zeroizing;
 
-    fn call(data: &[u8], protect: bool) -> Option<Zeroizing<Vec<u8>>> {
+    pub(crate) fn call(data: &[u8], protect: bool, entropy: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
         let input = CRYPT_INTEGER_BLOB { cbData: u32::try_from(data.len()).ok()?, pbData: data.as_ptr().cast_mut() };
+        let extra = CRYPT_INTEGER_BLOB { cbData: u32::try_from(entropy.len()).ok()?, pbData: entropy.as_ptr().cast_mut() };
+        let extra = if entropy.is_empty() { std::ptr::null() } else { &extra };
         let mut out = CRYPT_INTEGER_BLOB { cbData: 0, pbData: std::ptr::null_mut() };
         use std::ptr::{null, null_mut};
         // SAFETY: `input` points at `data`, which outlives the call and is only read. `out` is filled by Windows
         // with a buffer from LocalAlloc, which is copied, wiped and freed below.
         let ok = unsafe {
             if protect {
-                CryptProtectData(&input, null(), null(), null(), null(), CRYPTPROTECT_UI_FORBIDDEN, &mut out)
+                CryptProtectData(&input, null(), extra, null(), null(), CRYPTPROTECT_UI_FORBIDDEN, &mut out)
             } else {
-                CryptUnprotectData(&input, null_mut(), null(), null(), null(), CRYPTPROTECT_UI_FORBIDDEN, &mut out)
+                CryptUnprotectData(&input, null_mut(), extra, null(), null(), CRYPTPROTECT_UI_FORBIDDEN, &mut out)
             }
         };
         if ok == 0 || out.pbData.is_null() {
@@ -296,17 +298,21 @@ mod dpapi {
     }
 
     pub fn protect(data: &[u8]) -> Option<Vec<u8>> {
-        call(data, true).map(|v| v.to_vec())
+        call(data, true, &[]).map(|v| v.to_vec())
     }
 
     pub fn unprotect(data: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
-        call(data, false)
+        call(data, false, &[])
     }
 }
 
 #[cfg(not(windows))]
-mod dpapi {
+pub(crate) mod dpapi {
     use zeroize::Zeroizing;
+
+    pub(crate) fn call(_: &[u8], _: bool, _: &[u8]) -> Option<Zeroizing<Vec<u8>>> {
+        None
+    }
 
     pub fn protect(_: &[u8]) -> Option<Vec<u8>> {
         None
@@ -597,6 +603,21 @@ impl Keystore {
         let salt = B64.decode(loc.salt.as_deref()?).ok()?;
         let cost = loc.cost?;
         Some((loc, salt, cost))
+    }
+
+    /// Read the old keys without rotating or replacing anything during migration.
+    pub(crate) fn for_import(&self, password: Option<&str>) -> Option<(Bundle, Vec<PathBuf>)> {
+        let loc = self.read_locator()?;
+        let kek = if loc.mode == Mode::Password {
+            let (_, salt, cost) = self.password_locator()?;
+            Some(kdf(password?, &salt, cost)?)
+        } else {
+            None
+        };
+        let ptr = self.open_pointer(&loc, kek.as_ref())?;
+        let bundle = self.read_bundle(loc.mode, &ptr, kek.as_ref())?;
+        let files = std::iter::once(&ptr.k).chain(&ptr.d).filter_map(|rel| self.abs(rel)).collect();
+        Some((bundle, files))
     }
 
     /// Opens password-locked keys, and moves them to a new place.

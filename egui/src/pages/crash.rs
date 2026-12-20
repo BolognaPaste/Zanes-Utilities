@@ -136,22 +136,14 @@ impl CrashPage {
             }
             scroll.show(ui, |ui| {
                 ui.set_width(ui.available_width() - 12.0);
-                super::hero(
-                    ui,
-                    "Analyze a crash",
-                    "Drop in crash logs (.txt, .log, .xml) or Windows minidumps (.dmp). You get a ranked list of likely causes and what to try.",
-                    |ui| {
-                        if drop_zone(ui) {
-                            self.choose_files(&ctx);
-                        }
-                        CollapsingHeader::new("Tips and limits").id_salt("crash-tips").show(ui, |ui| {
-                            ui.label(theme::muted(
-                                "This is pattern matching, not a full debugger. For deep analysis of a dump, open it in WinDbg or Visual \
-                                 Studio with the game's symbols.",
-                            ));
-                        });
-                    },
-                );
+                super::hero(ui, "Analyze a crash", "Drop a log (.txt, .log, .xml) or minidump (.dmp) to find likely causes.", |ui| {
+                    if drop_zone(ui) {
+                        self.choose_files(&ctx);
+                    }
+                    CollapsingHeader::new("Tips and limits").id_salt("crash-tips").show(ui, |ui| {
+                        ui.label(theme::muted("For deeper analysis, use WinDbg or Visual Studio with game symbols."));
+                    });
+                });
 
                 if self.busy() {
                     ui.add_space(6.0);
@@ -222,7 +214,7 @@ fn report_view(ui: &mut Ui, shown: &mut Shown) {
             theme::inset().show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.label(theme::strong("No known crash pattern found"));
-                ui.label("Nothing in this file matched the built-in rules. The key lines below are the best place to start.");
+                ui.label("No rules matched. Check the key lines below.");
             });
         }
 

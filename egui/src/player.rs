@@ -1,5 +1,6 @@
 //! A separate native window hosting one WebView2 game. The main app owns the
 //! child process and keeps its input pipe open for the lifetime of the session.
+use crate::pages::fmhy::Filter;
 use crate::theme;
 use eframe::egui::{self, ViewportCommand};
 use serde::{Deserialize, Serialize};
@@ -12,15 +13,21 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
 };
+use std::{
+    rc::Rc,
+    time::{Duration, Instant, SystemTime},
+};
 use webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2NavigationCompletedEventArgs2;
-use webview2_com::{Microsoft::Web::WebView2::Win32::COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL, WebResourceRequestedEventHandler, take_pwstr};
-use windows::core::{Interface, PWSTR, w};
+use windows::core::Interface;
 use wry::{WebView, WebViewBuilder, WebViewBuilderExtWindows, WebViewExtWindows};
+use zanes_utilities::fmhy;
 use zanes_utilities::web_games::{self, COOLMATH, Game};
 
 #[derive(Serialize, Deserialize)]
 struct Launch {
     profile: PathBuf,
+    #[serde(default)]
+    filters: Option<PathBuf>,
     url: String,
     title: String,
     how: String,
@@ -43,7 +50,7 @@ impl Players {
         let players = Players(self.0.clone());
         Arc::new(move || players.close())
     }
-    pub fn play(&mut self, game: Option<&Game>, block_ads: bool, root: &Path) -> Result<(), String> {
+    pub fn play(&mut self, game: Option<&Game>, block_ads: bool, root: &Path, filters: &Path) -> Result<(), String> {
         let info = match game {
             None => Launch {
                 profile: root.join("Coolmath"),
@@ -51,6 +58,7 @@ impl Players {
                 title: "Coolmath Games".into(),
                 how: String::new(),
                 block_ads,
+                filters: block_ads.then(|| filters.to_owned()),
                 size: [1200, 720],
             },
             Some(g) => Launch {
@@ -59,6 +67,7 @@ impl Players {
                 title: g.title.clone(),
                 how: if g.how.is_empty() { g.desc.clone() } else { g.how.clone() },
                 block_ads,
+                filters: block_ads.then(|| filters.to_owned()),
                 size: g.size,
             },
         };
@@ -128,13 +137,30 @@ pub fn run() -> eframe::Result {
                 let _ = std::io::stdin().read_line(&mut line);
                 ctx.send_viewport_cmd(ViewportCommand::Close);
             });
-            Ok(Box::new(Player { info, view: None, bounds: None, error: None, full: false, failed: Arc::default() }))
+            let filter = Rc::new(Filter::default());
+            filter.enabled.set(info.block_ads);
+            Ok(Box::new(Player {
+                info,
+                filter,
+                modified: None,
+                check: Instant::now(),
+                loaded: Arc::default(),
+                view: None,
+                bounds: None,
+                error: None,
+                full: false,
+                failed: Arc::default(),
+            }))
         }),
     )
 }
 
 struct Player {
     info: Launch,
+    filter: Rc<Filter>,
+    loaded: Arc<AtomicBool>,
+    modified: Option<SystemTime>,
+    check: Instant,
     view: Option<WebView>,
     bounds: Option<[i32; 4]>,
     error: Option<String>,
@@ -163,7 +189,7 @@ impl Player {
             .with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
             .build_as_child(frame)?;
         let core = view.webview();
-        let env = view.environment();
+        let loaded = self.loaded.clone();
         let failed = self.failed.clone();
         let repaint = ctx.clone();
         // SAFETY: all WebView2 interfaces live on this window's STA. The event handlers
@@ -186,6 +212,7 @@ impl Player {
                         }
                         let success = ok.as_bool() && status < 400;
                         failed.store(!success, Ordering::Relaxed);
+                        loaded.store(success, Ordering::Relaxed);
                         // Only status, never a title or URL. The live test reads this through a pipe.
                         let _ = writeln!(std::io::stdout(), "navigation {success} {status}");
                         repaint.request_repaint();
@@ -194,23 +221,9 @@ impl Player {
                 })),
                 &mut token,
             )?;
-            if self.info.block_ads {
-                core.AddWebResourceRequestedFilter(w!("*"), COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL)?;
-                core.add_WebResourceRequested(
-                    &WebResourceRequestedEventHandler::create(Box::new(move |_, args| {
-                        if let Some(args) = args {
-                            let mut uri = PWSTR::null();
-                            args.Request()?.Uri(&mut uri)?;
-                            if web_games::ad_url(&take_pwstr(uri)) {
-                                let denied = env.CreateWebResourceResponse(None, 403, w!("Blocked"), w!("Content-Length: 0"))?;
-                                args.SetResponse(&denied)?;
-                            }
-                        }
-                        Ok(())
-                    })),
-                    &mut token,
-                )?;
-            }
+        }
+        if self.info.block_ads {
+            self.filter.clone().attach(&view)?;
         }
         view.load_url(&self.info.url)?;
         Ok(view)
@@ -219,6 +232,27 @@ impl Player {
 impl eframe::App for Player {
     fn ui(&mut self, ui: &mut egui::Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if self.info.block_ads
+            && let Some(dir) = &self.info.filters
+        {
+            if Instant::now() >= self.check {
+                self.check = Instant::now() + Duration::from_secs(3);
+                let modified = std::fs::metadata(dir.join(fmhy::CACHE)).and_then(|m| m.modified()).ok();
+                if modified != self.modified
+                    && let Some(engine) = fmhy::read_engine(dir)
+                {
+                    self.filter.engine.replace(Some(engine));
+                    self.modified = modified;
+                    self.loaded.store(true, Ordering::Relaxed);
+                }
+            }
+            ctx.request_repaint_after(self.check.saturating_duration_since(Instant::now()));
+            if self.loaded.swap(false, Ordering::Relaxed)
+                && let Some(view) = &self.view
+            {
+                self.filter.cosmetic(view);
+            }
+        }
         egui::CentralPanel::default().show(ui, |ui| {
             ui.horizontal_wrapped(|ui| {
                 if ui.button("Close game").clicked() {
@@ -236,9 +270,13 @@ impl eframe::App for Player {
                     }
                 }
                 ui.label(theme::strong(&self.info.title));
+                if self.info.block_ads && !self.full {
+                    let mode = if self.filter.engine.borrow().is_some() { "Filter lists" } else { "Basic blocking" };
+                    ui.label(theme::muted(format!("{mode}  ·  {} blocked", self.filter.blocked.get())));
+                }
             });
             if !self.info.how.is_empty() && !self.full {
-                ui.label(theme::muted(&self.info.how));
+                ui.add(egui::Label::new(theme::muted(&self.info.how)).truncate()).on_hover_text(&self.info.how);
             }
             if self.failed.load(Ordering::Relaxed) {
                 ui.colored_label(theme::pal().warn, "Game navigation failed or was blocked. Reload to try again.");
@@ -265,5 +303,37 @@ impl eframe::App for Player {
             }
             self.bounds = Some(rect);
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn game_windows_use_shared_lists_and_respect_exceptions() {
+        let dir = std::env::temp_dir().join(format!("zu-game-lists-{:016x}", getrandom::u64().unwrap()));
+        std::fs::create_dir(&dir).unwrap();
+        let mut set = adblock::FilterSet::new(false);
+        set.add_filter_list(
+            "||example.org/banner.js$script\n@@||example.org/banner.js?pass$script\ncoolmathgames.com##.sponsor".to_owned(),
+            Default::default(),
+        );
+        std::fs::write(dir.join(fmhy::CACHE), adblock::Engine::new_with_filter_set(set).serialize()).unwrap();
+        let games = web_games::parse(include_bytes!("web_games/featured.json"), false).unwrap();
+        for source in [COOLMATH, &games[0].url] {
+            let filter = Filter::default();
+            let request = "https://example.org/banner.js";
+            filter.enabled.set(true);
+            assert!(!filter.matches(request, source, "script", "GET"));
+            filter.engine.replace(fmhy::read_engine(&dir));
+            assert!(filter.matches(request, source, "script", "GET"));
+            assert!(filter.engine.borrow().as_ref().unwrap().url_cosmetic_resources(COOLMATH).hide_selectors.contains(".sponsor"));
+            assert!(!filter.matches(request, source, "image", "GET"));
+            assert!(!filter.matches("https://example.org/banner.js?pass", source, "script", "GET"));
+            filter.enabled.set(false);
+            assert!(!filter.matches(request, source, "script", "GET"));
+        }
+        std::fs::remove_dir_all(dir).unwrap();
     }
 }

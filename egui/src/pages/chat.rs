@@ -1416,10 +1416,7 @@ impl ChatPage {
     pub fn show(&mut self, ui: &mut Ui) {
         self.picked();
         theme::title(ui, "Beta Chat/VoiceChat");
-        ui.label(theme::muted(
-            "A chat server like Discord that runs from this PC. Start it from Settings, then friends can join from a web browser or from \
-             their own copy of this app (Join a friend\u{2019}s server).",
-        ));
+        ui.label(theme::muted("Host a server in Settings or join a friend."));
         ui.add_space(8.0);
         // The bar above the chat: join someone else's server, or leave it.
         let mut leave = false;
@@ -1609,7 +1606,7 @@ fn settings_panel(
         if running {
             match s.tunnel.state {
                 tunnel::State::On => {
-                    field_label(ui, "Internet link", "Send this address and the join password to friends anywhere. It changes the next time you open the link.");
+                    field_label(ui, "Internet link", "Share this temporary link and the join password.");
                     if url_row(ui, &s.tunnel.url) {
                         panel.note = Some((format!("Copied {}", s.tunnel.url), false));
                     }
@@ -1641,8 +1638,7 @@ fn settings_panel(
             }
             if !s.server.lan {
                 ui.label(theme::muted(
-                    "Only this PC can use these addresses right now. Tick \u{201c}Let other devices on my network connect\u{201d} and restart \
-                     to let your home network in.",
+                    "Enable network access and restart to let others join.",
                 ));
             } else if !s.has_password {
                 ui.label(RichText::new("Anyone on your network who opens an address above can join. Set a join password below.").color(theme::pal().warn));
@@ -1681,8 +1677,7 @@ fn settings_panel(
 
         egui::CollapsingHeader::new("Set up the internet link (one time)").id_salt("chat-link-setup").default_open(s.tunnel_bin.is_none() && s.tunnel_wanted).show(ui, |ui| {
             ui.label(theme::muted(
-                "The internet link needs no router settings. It uses Cloudflare\u{2019}s free tunnel program, cloudflared, which you provide \
-                 (the app does not download anything itself).",
+                "Use cloudflared to share a temporary link.",
             ));
             ui.horizontal_wrapped(|ui| {
                 ui.label("1. Download cloudflared-windows-amd64.exe from");
@@ -1700,10 +1695,7 @@ fn settings_panel(
                 ui.label(theme::muted(found).size(12.5));
             });
             ui.label(theme::muted(
-                "Good to know: the link needs the join password, and its address is new each time. Messages travel through Cloudflare\u{2019}s \
-                 network (encrypted to Cloudflare, but not end-to-end encrypted). Free quick links have no uptime guarantee, so close the \
-                 link when you are done. Without the internet link the server is plain HTTP, so use it on your home network or a VPN such \
-                 as Tailscale, and do not forward its port on your router.",
+                "Links require a password. Cloudflare can read messages. Keep plain HTTP on a trusted LAN or VPN and never forward the port.",
             ));
         });
 
@@ -1750,7 +1742,7 @@ fn settings_panel(
         card_title(ui, "Voice chat (Mumble)");
         ui.horizontal_wrapped(|ui| {
             ui.hyperlink_to("Mumble", MUMBLE_SITE);
-            ui.label(theme::muted("is a free voice chat program. It opens in its own window and talks to a voice server that this app can run on your PC."));
+            ui.label(theme::muted("opens voice chat in a separate window."));
         });
         let vs = panel.voice.clone();
         let running = vs.running;
@@ -1762,7 +1754,7 @@ fn settings_panel(
             field_label(ui, "Friends on your network join with", "");
             if vs.urls.is_empty() {
                 ui.label(theme::muted(
-                    "Only this PC can join right now. Tick \u{201c}Let other devices on my network connect\u{201d} below and restart the voice server.",
+                    "Enable network access and restart the voice server.",
                 ));
             }
             for url in &vs.urls {
@@ -1846,8 +1838,7 @@ fn settings_panel(
         field_label(
             ui,
             "Owner password",
-            "This is for Mumble\u{2019}s built-in owner account, named SuperUser. Set it once, then use \u{201c}Open as owner\u{201d} to add channels \
-             and make your own account an admin. Stop the voice server first to set it.",
+            "Stop the server before setting the SuperUser password. Open as owner to manage channels.",
         );
         ui.horizontal(|ui| {
             ui.set_max_width(ui.available_width().min(520.0));
@@ -1885,7 +1876,7 @@ fn settings_panel(
                     ui.label(theme::muted("and install it. Make sure the server part (mumble-server) is included."));
                 });
                 ui.label(theme::muted(
-                    "The app looks in Mumble\u{2019}s normal install folder and in a folder named mumble next to the app. If it cannot find a file, choose it here.",
+                    "Choose the Mumble files if automatic detection fails.",
                 ));
                 for kind in [Kind::Client, Kind::Server] {
                     ui.horizontal(|ui| {
@@ -1900,10 +1891,7 @@ fn settings_panel(
                     });
                 }
                 ui.label(theme::muted(
-                    "Good to know: the chat\u{2019}s internet link cannot carry voice. Friends outside your home need a VPN such as Tailscale \
-                     (everyone installs it, then joins using your Tailscale address), or you can forward the port (TCP and UDP) on your router \
-                     with a voice password set. The first time the server starts, Windows may ask to allow it through the firewall. The \
-                     password is saved on this PC in plain text, because Mumble\u{2019}s server needs it that way.",
+                    "Voice needs a separate connection. Use a VPN for remote access. Mumble reads the voice password from a plain-text file.",
                 ));
             });
     });
@@ -1973,10 +1961,7 @@ fn settings_panel(
                 }
             });
         }
-        ui.label(theme::muted(
-            "Deleting a channel also deletes its messages. Add channels with the + button above the channel list. The last 500 messages \
-             of each channel are saved on this PC, so they are still here when you start the server again, even with a new internet link.",
-        ));
+        ui.label(theme::muted("Each channel keeps 500 messages. Deleting it removes them all."));
     });
     toast
 }

@@ -1,17 +1,6 @@
-//! Data protection: the files the app saves are encrypted twice with AES-256-GCM before they reach the disk.
-//!
-//! Ported from the Electron app's secure-store.js, with the same file format:
-//! - inner layer: `ZUE1`, nonce (12), tag (16), ciphertext, sealed with key `k1`;
-//! - outer layer: `ZUE2`, nonce, tag, ciphertext of [length (u32, big-endian), inner layer, zero padding up to a
-//!   multiple of 4096 bytes], sealed with a key derived from `k2` by HKDF-SHA256 (salt `zu-v2`, info `outer`).
-//!   The padding hides the real size.
-//!
-//! The keys come from the keystore (`keystore.rs`). When they are locked with a password, the app starts locked and
-//! nothing can be read or written until the password is given. Files written before protection was on are read as they
-//! are and encrypted at the next start.
-//!
-//! The Electron app also keeps its browser storage in one extra sealed file with a hashed name. The native app has no
-//! browser storage, so that file is not used here.
+//! Encrypted profile storage. Legacy ZUE1/ZUE2 files are supported for import and interoperability.
+mod database;
+pub use database::FILE as DATABASE_FILE;
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -26,10 +15,7 @@ use zeroize::Zeroizing;
 use crate::keystore::{Bundle, Keystore, Mode, StartError, Unlocked};
 use crate::store::{random_bytes, write_whole};
 
-/// The files in the data folder that are encrypted. The app lock's `app-lock.json` is not: it holds only a password
-/// hash, and the app must read it before any key is open (the original does the same). Mumble's `server.ini` is not
-/// either, because Mumble's server reads it. The Game optimizer's backup and games list are sealed too, as in
-/// secure-store.js.
+/// Legacy records migrated into the encrypted profile on first use.
 pub const KNOWN: [&str; 12] = [
     "history.json",
     "shred-stats.json",
@@ -172,6 +158,7 @@ impl Keys {
 }
 
 struct State {
+    db: Option<database::Profile>,
     keys: Option<Keys>,
     pending: bool,
     method: Method,
@@ -201,6 +188,32 @@ impl Protection {
         Self(None)
     }
 
+    /// Production entry point. Never fall back to unencrypted storage.
+    pub fn open_profile(dir: &Path) -> io::Result<Self> {
+        let db = database::Profile::open(dir)?;
+        let state = State { method: db.method, pending: db.pending(), db: Some(db), keys: None, unlocked: false };
+        Ok(Self(Some(Arc::new(Shared { store: Keystore::new(dir), state: Mutex::new(state) }))))
+    }
+
+    pub fn is_database(&self) -> bool {
+        self.state().is_some_and(|s| s.db.is_some())
+    }
+
+    pub fn reset_profile(&self) -> io::Result<()> {
+        self.state().as_ref().and_then(|s| s.db.as_ref()).ok_or_else(|| io::Error::other(NOT_NOW))?.reset()
+    }
+
+    pub fn remove(&self, path: &Path) -> io::Result<()> {
+        if let Some(db) = self.state().as_ref().and_then(|s| s.db.as_ref()) {
+            return db.write(path, None, false);
+        }
+        std::fs::remove_file(path)
+    }
+
+    pub(crate) fn create_record(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        self.state().as_ref().and_then(|s| s.db.as_ref()).ok_or_else(|| io::Error::other(NOT_NOW))?.write(path, Some(bytes), true)
+    }
+
     /// Starts protection for the data folder `dir`, with Windows protecting the keys where it can.
     pub fn start(dir: impl Into<PathBuf>) -> Self {
         Self::start_with(Keystore::new(dir))
@@ -209,7 +222,7 @@ impl Protection {
     /// Starts protection with this keystore: opens its keys (or makes them the first time) and encrypts any of the
     /// known files that are still plain.
     pub fn start_with(store: Keystore) -> Self {
-        let state = State { keys: None, pending: false, method: Method::Off, unlocked: false };
+        let state = State { db: None, keys: None, pending: false, method: Method::Off, unlocked: false };
         let shared = Arc::new(Shared { store, state: Mutex::new(state) });
         let protection = Self(Some(shared));
         if let Some(shared) = &protection.0 {
@@ -258,7 +271,9 @@ impl Protection {
 
     pub fn status(&self) -> Status {
         match self.state() {
-            Some(state) => Status { method: state.method, on: state.keys.is_some(), pending: state.pending },
+            Some(state) => {
+                Status { method: state.method, on: state.keys.is_some() || state.db.is_some() && !state.pending, pending: state.pending }
+            }
             None => Status { method: Method::Off, on: false, pending: false },
         }
     }
@@ -271,6 +286,9 @@ impl Protection {
     /// Reads a file, decrypting it when it is sealed. A sealed file cannot be read while the keys wait for the
     /// password, and one sealed with other keys reads as damaged.
     pub fn read(&self, path: &Path) -> io::Result<Vec<u8>> {
+        if let Some(db) = self.state().as_ref().and_then(|s| s.db.as_ref()) {
+            return db.read(path);
+        }
         let bytes = std::fs::read(path)?;
         if !is_sealed(&bytes) {
             return Ok(bytes);
@@ -285,6 +303,9 @@ impl Protection {
     /// written, so no plain copy can appear. When encryption could not start, a file that is already encrypted is
     /// not replaced: it could not be read, so writing would swap the saved data for an empty, plain copy.
     pub fn write(&self, path: &Path, bytes: &[u8]) -> io::Result<()> {
+        if let Some(db) = self.state().as_ref().and_then(|s| s.db.as_ref()) {
+            return db.write(path, Some(bytes), false);
+        }
         let sealed = match self.state() {
             Some(state) if state.pending && state.keys.is_none() => {
                 return Err(io::Error::new(io::ErrorKind::PermissionDenied, "Saved data is locked until the password is entered."));
@@ -306,12 +327,27 @@ impl Protection {
         write_whole(path, sealed.as_deref().unwrap_or(bytes))
     }
 
+    pub(crate) fn check_profile(&self, password:&str) -> io::Result<bool> {
+        let mut state = self.state().ok_or_else(||io::Error::other(NOT_NOW))?;
+        let db = state.db.as_mut().ok_or_else(||io::Error::other(NOT_NOW))?;
+        match db.unlock(password) {
+            Ok(()) => {
+                state.unlocked |= state.pending;
+                state.pending = false;
+                Ok(true)
+            }
+            Err(e) if e.get_ref().is_some_and(|cause| cause.is::<database::Locked>()) => Ok(false),
+            Err(e) => Err(e),
+        }
+    }
+
     /// Checks the password. While the keys wait for it, a right password opens them (and moves them).
     pub fn unlock_with_password(&self, password: &str) -> bool {
         let Some(store) = self.store() else { return false };
         if password.is_empty() || password.encode_utf16().count() > 256 {
             return false;
         }
+        if self.is_database() { return self.check_profile(password).unwrap_or(false); }
         let status = self.status();
         if status.on && !status.pending {
             return store.verify_password(password);
@@ -341,6 +377,13 @@ impl Protection {
 
     /// Locks the keys with a password instead of the Windows account.
     pub fn use_password(&self, password: &str) -> Result<(), String> {
+        if let Some(mut state) = self.state()
+            && let Some(db) = state.db.as_mut()
+        {
+            db.rekey(None, Some(password))?;
+            state.method = db.method;
+            return Ok(());
+        }
         let (Some(store), Some(bundle)) = (self.store(), self.open_bundle()) else { return Err(NOT_NOW.to_owned()) };
         if self.password_mode() {
             return Err(NOT_NOW.to_owned());
@@ -354,6 +397,13 @@ impl Protection {
 
     /// Changes the password the keys are locked with.
     pub fn change_password(&self, current: &str, password: &str) -> Result<(), String> {
+        if let Some(mut state) = self.state()
+            && let Some(db) = state.db.as_mut()
+        {
+            db.rekey(Some(current), Some(password))?;
+            state.method = db.method;
+            return Ok(());
+        }
         let (Some(store), Some(bundle)) = (self.store(), self.open_bundle()) else { return Err(NOT_NOW.to_owned()) };
         if !self.password_mode() {
             return Err(NOT_NOW.to_owned());
@@ -363,6 +413,13 @@ impl Protection {
 
     /// Gives the keys back to the Windows account.
     pub fn use_windows(&self, current: &str) -> Result<(), String> {
+        if let Some(mut state) = self.state()
+            && let Some(db) = state.db.as_mut()
+        {
+            db.rekey(Some(current), None)?;
+            state.method = db.method;
+            return Ok(());
+        }
         let (Some(store), Some(bundle)) = (self.store(), self.open_bundle()) else { return Err(NOT_NOW.to_owned()) };
         if !self.password_mode() {
             return Err(NOT_NOW.to_owned());

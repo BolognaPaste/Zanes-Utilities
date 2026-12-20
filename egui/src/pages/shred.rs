@@ -326,58 +326,43 @@ impl ShredPage {
     /// The main card: what the tool does, the shred button, progress and the result.
     fn body(&mut self, ui: &mut Ui) {
         let ctx = ui.ctx().clone();
-        super::hero(
-            ui,
-            "Shred files for good",
-            "Permanently destroys files and folders by overwriting them 5 times before deleting them. Shredded items skip the Recycle \
-             Bin and cannot be recovered.",
-            |ui| {
-                let hint = if self.items.is_empty() {
-                    "Use Add files or Add folders in the sidebar to choose what to shred, or drop them onto this window.".to_owned()
-                } else {
-                    format!(
-                        "{} ready. Folders are shredded with everything inside them. You confirm once more before anything is destroyed.",
-                        items_text(self.items.len())
-                    )
-                };
-                ui.label(theme::muted(hint));
-                ui.add_space(8.0);
+        super::hero(ui, "Shred files for good", "Five overwrite passes. Skips the Recycle Bin. Cannot be undone.", |ui| {
+            let hint = if self.items.is_empty() {
+                "Drop files here or add them from the sidebar.".to_owned()
+            } else {
+                format!("{} ready. Folders include all contents. You’ll confirm before deletion.", items_text(self.items.len()))
+            };
+            ui.label(theme::muted(hint));
+            ui.add_space(8.0);
 
-                if let Some(job) = &self.job {
-                    let stopping = job.stop.load(Ordering::Relaxed);
-                    let stop = Button::new(if stopping { "Stopping\u{2026}" } else { "Stop" }).min_size([120.0, 36.0].into());
-                    if ui.add_enabled(!stopping, stop).clicked() {
-                        job.stop.store(true, Ordering::Relaxed);
-                    }
-                    ui.add_space(8.0);
-                    ui.label(theme::muted(&job.text));
-                    ui.add(ProgressBar::new(job.fraction).desired_width(ui.available_width().min(460.0)));
-                } else {
-                    let shred = theme::danger_button(&format!("Shred {}", items_text(self.items.len()))).min_size([200.0, 38.0].into());
-                    if ui.add_enabled(!self.items.is_empty(), shred).clicked() {
-                        self.ask();
-                    }
+            if let Some(job) = &self.job {
+                let stopping = job.stop.load(Ordering::Relaxed);
+                let stop = Button::new(if stopping { "Stopping\u{2026}" } else { "Stop" }).min_size([120.0, 36.0].into());
+                if ui.add_enabled(!stopping, stop).clicked() {
+                    job.stop.store(true, Ordering::Relaxed);
                 }
-                self.note_view(ui);
+                ui.add_space(8.0);
+                ui.label(theme::muted(&job.text));
+                ui.add(ProgressBar::new(job.fraction).desired_width(ui.available_width().min(460.0)));
+            } else {
+                let shred = theme::danger_button(&format!("Shred {}", items_text(self.items.len()))).min_size([200.0, 38.0].into());
+                if ui.add_enabled(!self.items.is_empty(), shred).clicked() {
+                    self.ask();
+                }
+            }
+            self.note_view(ui);
 
-                ui.add_space(6.0);
-                CollapsingHeader::new("How it works and its limits").id_salt("shred-how").show(ui, |ui| {
+            ui.add_space(6.0);
+            CollapsingHeader::new("How it works and its limits").id_salt("shred-how").show(ui, |ui| {
                     ui.label(theme::muted(
-                        "Each file is overwritten with zeros, then ones, then random data, then an alternating bit pattern, then random \
-                         data again. On every pass its name is also changed to a random one and its dates (modified, accessed and \
-                         created) are replaced with random ones, and Windows file attributes and hidden data streams are cleared. Then \
-                         it is deleted. Folders are shredded file by file and then removed. Windows folders, drive roots and your user \
-                         profile folder cannot be shredded.",
+                        "Five passes overwrite data and scramble names and dates. System folders, drive roots and your profile folder are protected.",
                     ));
                     ui.add_space(4.0);
                     ui.label(theme::muted(
-                        "Overwriting cannot reach every copy. On SSDs, wear leveling can leave old data in cells the app cannot address, \
-                         and cloud-synced folders, backups, File History and shadow copies keep their own copies. For SSDs, full-disk \
-                         encryption (BitLocker) is the reliable protection.",
+                        "SSDs may retain old data. Cloud copies, backups and snapshots are unaffected.",
                     ));
                 });
-            },
-        );
+        });
         // Kept alive while shredding so the progress bar moves even without new messages.
         if self.busy() {
             ctx.request_repaint_after(Duration::from_millis(200));

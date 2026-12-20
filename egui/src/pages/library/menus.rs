@@ -16,9 +16,9 @@ use super::LibraryPage;
 use crate::pages::dialog::{Paths, Pending};
 use crate::theme;
 
-const INTRO: &str = "Find your Steam and Epic games once and the library finds them again from then on, re-checking every time you open this page. Nothing is uploaded; files are read on this PC.";
-const HELP: &str = r#"Steam is found through Windows, and every Steam library it lists is searched, on any drive. Epic games are read from C:\ProgramData\Epic\EpicGamesLauncher\Data\Manifests. If you keep games in another folder, use "Add another Steam folder" or "Add another Epic folder". Games you remove stay out of the library until you search again. Play starts a game through Steam or the Epic Games Launcher, which must be installed and signed in."#;
-const OTHER_GAMES: &str = "Other games: add a game yourself by choosing its .exe file (you can pick several at once). Nothing is scanned or re-checked; the library only lists the files you add. Play starts the .exe from its own folder.";
+const INTRO: &str = "Steam and Epic libraries refresh when you open this page.";
+const HELP: &str = "Add custom library folders below. Sign in to the launcher to play.";
+const OTHER_GAMES: &str = "Select one or more .exe files to add other games.";
 
 /// The right-click menu's dialogs and the file picker that is open.
 #[derive(Default)]

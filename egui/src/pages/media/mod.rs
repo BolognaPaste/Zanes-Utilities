@@ -190,7 +190,7 @@ impl MediaPage {
                 ui.label(theme::strong("Jellyfin").size(19.));
                 theme::tag(ui, "SERVER", theme::pal().alt);
             });
-            ui.label(theme::muted("Enter your server address, then sign in through Jellyfin."));
+            ui.label(theme::muted("Enter your Jellyfin address and sign in."));
             ui.horizontal(|ui| {
                 let input = ui.add(
                     egui::TextEdit::singleline(&mut self.address)
@@ -249,7 +249,7 @@ impl MediaPage {
             if let Some(folder) = &self.folder {
                 ui.add(egui::Label::new(theme::muted(folder.display().to_string())).truncate()).on_hover_text(folder.display().to_string());
             } else {
-                ui.label(theme::muted("Choose a folder to browse videos on this PC, including its subfolders."));
+                ui.label(theme::muted("Choose a video folder. Subfolders are included."));
             }
         });
         if !self.message.is_empty() {

@@ -356,9 +356,7 @@ impl LibraryPage {
             ui.vertical_centered(|ui| {
                 ui.add_space(50.0);
                 ui.label(theme::strong("No games loaded").size(16.0));
-                ui.label(theme::muted(
-                    "Use the \"Add games\" menu above to find your installed Steam and Epic games, or to add game .exe files yourself.",
-                ));
+                ui.label(theme::muted("Use Add games to import Steam, Epic or local games."));
             });
         } else if tiles.is_empty() {
             ui.vertical_centered(|ui| {

@@ -194,7 +194,7 @@ impl AppLock {
     /// As `load`, tied to the app's data protection.
     pub fn load_with(dir: &Path, protection: Protection) -> Self {
         let path = dir.join(FILE);
-        let config = load(&path);
+        let config = if protection.is_database() { None } else { load(&path) };
         Self { path, config, protection, fails: 0, blocked_until: 0 }
     }
 
@@ -215,6 +215,16 @@ impl AppLock {
 
     /// The auto-lock time in minutes, 0 for never.
     pub fn auto(&self) -> u32 {
+        if self.protection.is_database() {
+            return self
+                .protection
+                .read(&self.dir().join("lock/idle"))
+                .ok()
+                .and_then(|v| v.try_into().ok())
+                .map(u32::from_le_bytes)
+                .filter(|m| AUTO_MINUTES.contains(m))
+                .unwrap_or(0);
+        }
         self.config.as_ref().map_or(0, |config| config.auto)
     }
 
@@ -238,7 +248,9 @@ impl AppLock {
             return Err(Refused { error: "Too many wrong attempts.".to_owned(), wait: seconds_until(self.blocked_until, now_ms) });
         }
         let right = js_len(password) <= MAX_CHECKED
-            && if self.data_password() {
+            && if self.protection.is_database() {
+                self.protection.check_profile(password).map_err(|e|Refused::new(format!("Could not open the profile. {e}")))?
+            } else if self.data_password() {
                 self.protection.unlock_with_password(password)
             } else {
                 self.config.as_ref().is_some_and(|config| {
@@ -274,7 +286,7 @@ impl AppLock {
 
     /// The shortest new password allowed: longer when it also locks the saved data.
     pub fn min_len(&self) -> usize {
-        if self.data_password() { MIN_PW } else { MIN_LEN }
+        if self.protection.is_database() || self.data_password() { MIN_PW } else { MIN_LEN }
     }
 
     /// Sets a new password. When one is already set, `current` must be it. When the password also locks the saved
@@ -289,6 +301,12 @@ impl AppLock {
         if self.data_password() {
             self.protection.change_password(current, password).map_err(Refused::new)?;
         }
+        if self.protection.is_database() {
+            if !self.data_password() {
+                self.protection.use_password(password).map_err(Refused::new)?;
+            }
+            return Ok(());
+        }
         self.write(password, self.auto())
     }
 
@@ -296,7 +314,7 @@ impl AppLock {
     /// password set by the other route), the lock file is written so both stay in step.
     pub fn unlock(&mut self, password: &str, now_ms: i64) -> Result<(), Refused> {
         self.check(password, now_ms)?;
-        if self.data_password() && self.config.is_none() {
+        if !self.protection.is_database() && self.data_password() && self.config.is_none() {
             let _ = self.write(password, 0);
         }
         Ok(())
@@ -315,7 +333,9 @@ impl AppLock {
             self.check(current, now_ms)?;
         }
         self.protection.use_password(password).map_err(Refused::new)?;
-        let _ = self.write(password, self.auto());
+        if !self.protection.is_database() {
+            let _ = self.write(password, self.auto());
+        }
         self.fails = 0;
         self.blocked_until = 0;
         Ok(())
@@ -335,6 +355,9 @@ impl AppLock {
 
     /// Turns the lock off, after checking the current password. Not while the password also locks the saved data.
     pub fn remove(&mut self, current: &str, now_ms: i64) -> Result<(), Refused> {
+        if self.protection.is_database() {
+            return self.use_windows(current, now_ms);
+        }
         if self.data_password() {
             return Err(Refused::new(
                 "This password also protects your saved data. Switch Data protection back to your Windows account first.",
@@ -357,10 +380,13 @@ impl AppLock {
 
     /// Sets the auto-lock time. It must be one of `AUTO_MINUTES`.
     pub fn set_auto(&mut self, minutes: u32) -> Result<(), Refused> {
-        let Some(config) = &self.config else { return Err(Refused::new("Set a password first.")) };
         if !AUTO_MINUTES.contains(&minutes) {
             return Err(Refused::new("Choose one of the listed times."));
         }
+        if self.protection.is_database() && self.enabled() {
+            return self.protection.write(&self.dir().join("lock/idle"), &minutes.to_le_bytes()).map_err(|e| Refused::new(e.to_string()));
+        }
+        let Some(config) = &self.config else { return Err(Refused::new("Set a password first.")) };
         let next = Config { auto: minutes, ..config.clone() };
         save(&self.path, &next).map_err(|_| Refused::new("Could not save the setting."))?;
         self.config = Some(next);

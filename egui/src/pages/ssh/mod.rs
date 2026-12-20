@@ -444,7 +444,7 @@ impl SshPage {
             ui.add_space(8.);
             if settings.ssh.profiles.is_empty() {
                 ui.label(theme::strong("No saved connections"));
-                ui.label(theme::muted("Save a profile to reuse the host, port, user name and optional key path."));
+                ui.label(theme::muted("Save connection details and an optional key path."));
             }
             for (i, p) in settings.ssh.profiles.iter().enumerate() {
                 ui.label(theme::strong(p.label()));

@@ -28,7 +28,7 @@ For thumbnails and **Fix audio**, place `ffmpeg.exe` beside the desktop executab
 
 For Jellyfin, enter the server address including any base path. Use **Change server** to remove the remembered address. Sign out through Jellyfin to end that browser session.
 
-**Web games** opens each game in a separate window. GameMonetize and Coolmath have separate WebView2 profiles. Featured games remain visible if the online catalog is unavailable. Playing requires internet access. Blocking changes apply to newly opened players.
+**Web games** opens GameMonetize and Coolmath in separate WebView2 profiles. Turn on **Block ads** to use FMHY’s weekly filter lists. The player shows basic blocking until the first download finishes. To refresh the lists manually, open **Settings → Ad blocker**. Changes to the switch apply to newly opened players.
 
 **FMHY** has four configurable shortcuts. Choose **Settings → FMHY shortcuts**, edit the addresses and save the links. Leave a name blank to display the hostname. Each shortcut reuses its own window. Change filter preferences in **Settings → Ad blocker** and reload open sites to apply them. Lists refresh weekly. Locking or quitting closes pop-outs and game windows.
 
@@ -52,7 +52,13 @@ Use **Installed drivers** to search by device, manufacturer, class or version. *
 
 ## Privacy and storage
 
-**App lock** protects access to the app. Configure it under **Settings → App lock**. **Data protection** controls the keys for saved data. The native profile lives in `%APPDATA%\Zanes Utilities Native`. The default game browser profiles live in `%LOCALAPPDATA%\Zanes Utilities Native`. WebView2 manages site storage separately from encrypted preferences. Use `--data-dir <folder>` for an isolated profile, including game browser data.
+**Encrypted profile** stores settings, SSH profiles, scans, game libraries, artwork, chat settings and messages, shredder totals and optimizer backups in `%APPDATA%\Zanes Utilities Native\Zanes.zudb`. The first run imports existing native records after any required password prompt. The app verifies the database before removing migrated files. Back up the original profile before upgrading if you may need to run the older version.
+
+**Settings → Data protection** shows the current mode. By default, Windows protects the database key using your account and the PC’s hardware UUID. A Windows reinstall, account change or motherboard replacement can prevent access.
+
+**Settings → App lock** switches the database to password protection. Use at least eight characters. Losing this password means losing access. To move a profile, enable the password on the original PC, close the app and copy `Zanes.zudb` to an empty profile folder on the new PC. Sign in there with the same password. Removing the password binds the database to the current PC and account. Existing backup copies keep their original protection.
+
+WebView2 manages its own site storage. Game browser profiles default to `%LOCALAPPDATA%\Zanes Utilities Native`. Public filter caches, Mumble’s server database and logs, external programs, converted media, captures, exports, downloads and vaults stay separate. Mumble requires a readable configuration during startup. Use `--data-dir <folder>` to run with an isolated profile.
 
 **Encrypted vault** stores files in a password-protected `.zvault`. Locking the app locks an open vault. **File shredder** permanently deletes the items you confirm. Review the full selection before proceeding.
 

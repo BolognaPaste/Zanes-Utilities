@@ -39,7 +39,14 @@ fn main() -> eframe::Result {
         native,
         Box::new(move |cc| {
             theme::install(&cc.egui_ctx);
-            Ok(Box::new(app::App::new(options, &cc.egui_ctx)))
+            let app = app::App::new(options, &cc.egui_ctx).inspect_err(|e| {
+                rfd::MessageDialog::new()
+                    .set_title("Cannot open Zane’s Utilities")
+                    .set_level(rfd::MessageLevel::Error)
+                    .set_description(format!("Could not open the encrypted profile. {e}\n\nClose other copies of the app and retry."))
+                    .show();
+            })?;
+            Ok(Box::new(app))
         }),
     )
 }

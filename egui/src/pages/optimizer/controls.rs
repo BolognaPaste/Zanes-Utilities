@@ -251,7 +251,7 @@ impl Controls {
     }
     fn graphics_tab(&mut self, ui: &mut Ui, s: Option<&Specs>, action: &mut Option<Action>) {
         theme::heading(ui, "Choose the graphics chip for each game");
-        ui.label("Choose game executables to set the high-performance GPU in Windows. Remove clears the Windows preference.");
+        ui.label("Choose games for the high-performance GPU. Remove clears the preference.");
         if s.is_some_and(|s| s.gpus.len() == 1) {
             ui.label(theme::muted("Only one graphics chip detected. Changing this usually has no effect."));
         }

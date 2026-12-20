@@ -742,7 +742,7 @@ impl VaultPage {
             ui.painter().rect_filled(at, CornerRadius::same(2), if segment < score { lit } else { theme::pal().border });
         }
         ui.label(theme::muted(word).size(12.5));
-        ui.label(theme::muted("There is no password recovery: if you forget it, nobody can open the files.").size(12.5));
+        ui.label(theme::muted("Lost vault passwords cannot be recovered.").size(12.5));
         ui.add_space(6.0);
         if ui.add_enabled(!busy, theme::primary_button("Create vault\u{2026}").min_size(vec2(ui.available_width(), 36.0))).clicked() {
             self.create(ctx);
@@ -983,7 +983,7 @@ impl VaultPage {
             ui.label(theme::strong("Confirm new password").size(12.5));
             form.again.edit(ui, "Repeat new password", true);
             ui.add_space(4.0);
-            ui.label(theme::muted("Every file is encrypted again under a new key, so this can take a while for a big vault.").size(12.5));
+            ui.label(theme::muted("Re-encrypting large vaults can take time.").size(12.5));
             ui.add_space(10.0);
             ui.horizontal(|ui| {
                 let half = (ui.available_width() - 8.0) / 2.0;
@@ -1400,7 +1400,7 @@ mod tests {
         harness.get_by_label("Create new").click();
         harness.run_steps(3);
         harness.get_by_label("Enter a password");
-        harness.get_by_label("There is no password recovery: if you forget it, nobody can open the files.");
+        harness.get_by_label("Lost vault passwords cannot be recovered.");
 
         // Each of these stops before the save dialog would open.
         let mut try_with = |first: &str, again: &str, shown: &str| {

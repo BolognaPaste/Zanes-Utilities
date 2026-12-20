@@ -79,20 +79,20 @@ impl Page {
     pub fn blurb(self) -> &'static str {
         match self {
             Self::Home => "",
-            Self::Chat => "A chat server like Discord that runs from this PC, with optional voice.",
-            Self::Library => "Your favorite games, one click from launching.",
-            Self::Crash => "Drop in crash logs or minidumps and get a ranked list of likely causes.",
-            Self::History => "Every scan you run is saved on this PC. Tick two to compare them.",
-            Self::Optimizer => "Rate this PC for gaming and choose in-game settings for image quality or smoother play.",
-            Self::Media => "Your Jellyfin server and local videos, inside the app.",
-            Self::WebGames => "Browse GameMonetize and Coolmath Games. Play in a separate window.",
-            Self::Fmhy => "Browse FMHY and open shortcuts in separate windows with ad and tracker filtering.",
-            Self::Drivers => "Find newer Microsoft-signed drivers for this PC and install the ones you pick.",
-            Self::Phone => "See and control your Android phone on this PC over USB, with scrcpy.",
-            Self::Shredder => "Overwrite files and folders 5 times, scrambling names and dates too, before deleting.",
-            Self::Vault => "Lock private files inside one container, encrypted with AES-256 and your password.",
-            Self::Ssh => "Open a terminal on a server or another computer over SSH, with trusted-server checks.",
-            Self::Settings => "Appearance, app lock, data protection, FMHY shortcuts, ad blocker and diagnostics.",
+            Self::Chat => "Host a chat room with voice.",
+            Self::Library => "Launch your games.",
+            Self::Crash => "Find likely causes in logs and dumps.",
+            Self::History => "Select two scans to compare.",
+            Self::Optimizer => "Tune graphics and performance.",
+            Self::Media => "Play local videos or stream Jellyfin.",
+            Self::WebGames => "Play games in separate windows.",
+            Self::Fmhy => "Browse FMHY and saved sites.",
+            Self::Drivers => "Check for signed driver updates.",
+            Self::Phone => "Control your Android phone over USB.",
+            Self::Shredder => "Permanently erase files and folders.",
+            Self::Vault => "Encrypt files with a vault password.",
+            Self::Ssh => "Connect to a remote terminal.",
+            Self::Settings => "Customize the app and manage privacy.",
         }
     }
 
@@ -290,7 +290,13 @@ const SCREENSHOT_AFTER: f64 = 1.4;
 const DEMO_RIPPLE_AT: f64 = 1.15;
 
 impl App {
-    pub fn new(options: Options, ctx: &egui::Context) -> Self {
+    pub fn new(options: Options, ctx: &egui::Context) -> std::io::Result<Self> {
+        let dir = options.data_dir.clone().unwrap_or_else(data_dir);
+        let protection = Protection::open_profile(&dir)?;
+        Ok(Self::with_profile(options, ctx, protection))
+    }
+
+    fn with_profile(options: Options, ctx: &egui::Context, protection: Protection) -> Self {
         let started = std::time::Instant::now();
         let custom_dir = options.data_dir;
         let dir = custom_dir.clone().unwrap_or_else(data_dir);
@@ -298,9 +304,6 @@ impl App {
             .clone()
             .or_else(|| std::env::var_os("LOCALAPPDATA").map(|base| PathBuf::from(base).join("Zanes Utilities Native")))
             .unwrap_or_else(|| dir.clone());
-        // Opens the data keys (or makes them on the first start). When they are locked with a password, the app starts
-        // locked and the saved files are read again once the password is given.
-        let protection = Protection::start(&dir);
         let history = History::load_with(dir.join("history.json"), protection.clone());
         let mut crash = CrashPage::default();
         crash.scroll_to = options.scroll;
@@ -426,7 +429,8 @@ impl App {
             self.vault.lock_with_app();
             let dir = self.dir.clone();
             let games = self.game_root.clone();
-            self.resetting = Some(std::thread::spawn(move || crate::pages::profile::reset(&dir, &games, audio)));
+            let profile = self.protection.clone();
+            self.resetting = Some(std::thread::spawn(move || crate::pages::profile::reset_with(&dir, &games, audio, &profile)));
             ctx.request_repaint();
         }
     }
@@ -649,9 +653,10 @@ impl eframe::App for App {
                 return;
             }
             let failed = self.resetting.take().unwrap().join().unwrap_or_else(|_| vec!["reset interrupted".into()]);
-            *self = Self::new(
+            *self = Self::with_profile(
                 Options { data_dir: self.custom_dir.clone(), skin: self.skin_override, still: self.still, ..Default::default() },
                 &ctx,
+                self.protection.clone(),
             );
             self.profile.result = Some(if failed.is_empty() {
                 "App data reset.".into()
@@ -788,7 +793,10 @@ impl eframe::App for App {
             Page::Chat => self.chat.show(ui),
             Page::Library => self.library.show(ui),
             Page::Optimizer => self.optimizer.show(ui, &mut self.settings),
-            Page::WebGames => self.games.show(ui, &mut self.settings, &self.game_root),
+            Page::WebGames => {
+                let filters = self.fmhy.game_filters(ui.ctx(), self.settings.web_games.block_ads);
+                self.games.show(ui, &mut self.settings, &self.game_root, filters)
+            }
             Page::Drivers => self.drivers.show(ui, &mut self.settings),
             Page::Phone => self.phone.show(ui, &mut self.settings),
             Page::Media if self.skyline => {}

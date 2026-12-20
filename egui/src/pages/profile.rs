@@ -25,7 +25,7 @@ impl Profile {
                 theme::title(ui, "Reset app data?");
                 ui.label("This closes active sessions and permanently deletes settings, saved SSH hosts, your game list and artwork, remembered folders, past scans, shredding stats, Jellyfin sign-in and browsing data for web games and FMHY.");
                 ui.add_space(8.);
-                ui.label(theme::muted("Keeps the app lock, encryption keys, vaults, chat and voice data, optimizer backups, installed games, downloads and original media. The Electron profile is separate."));
+                ui.label(theme::muted("Keeps your password, vaults, chat, voice, optimizer backups, games, downloads and original media."));
                 ui.add_space(8.);
                 ui.checkbox(&mut self.audio, "Also delete converted audio copies");
                 if busy {
@@ -105,10 +105,19 @@ fn browser(root: &Path, folder: &str) -> io::Result<()> {
     fs::remove_dir_all(path)
 }
 
-pub fn reset(dir: &Path, games: &Path, audio: bool) -> Vec<String> {
+#[cfg(test)]
+fn reset(dir: &Path, games: &Path, audio: bool) -> Vec<String> {
+    reset_with(dir, games, audio, &zanes_utilities::protect::Protection::none())
+}
+
+pub fn reset_with(dir: &Path, games: &Path, audio: bool, profile: &zanes_utilities::protect::Protection) -> Vec<String> {
     let mut failed = Vec::new();
-    if !exists(dir, true).unwrap_or(false) || !exists(&dir.join(zanes_utilities::keystore::LOC), false).unwrap_or(false) {
+    let marker = if profile.is_database() { zanes_utilities::protect::DATABASE_FILE } else { zanes_utilities::keystore::LOC };
+    if !exists(dir, true).unwrap_or(false) || !exists(&dir.join(marker), false).unwrap_or(false) {
         return vec!["unrecognized profile".into()];
+    }
+    if profile.is_database() && (profile.dir() != Some(dir) || profile.reset_profile().is_err()) {
+        return vec!["encrypted profile".into()];
     }
     for name in ["history.json", "settings.json", "library.json", "library-folders.json", "shred-stats.json"] {
         for file in [name.to_owned(), format!("{name}.tmp")] {

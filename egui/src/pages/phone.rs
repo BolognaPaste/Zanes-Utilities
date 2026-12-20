@@ -244,9 +244,9 @@ impl PhonePage {
         theme::card().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.collapsing("Set up your Android phone", |ui| {
-                ui.label("1. In About phone, tap Build number seven times to enable Developer options.");
-                ui.label("2. In Developer options, enable USB debugging. Connect a USB data cable and choose File transfer if prompted.");
-                ui.label("3. Unlock your phone and approve debugging only for a PC you trust. The list refreshes every three seconds.");
+                ui.label("1. Tap Build number seven times in About phone.");
+                ui.label("2. Enable USB debugging in Developer options and connect a USB data cable.");
+                ui.label("3. Unlock your phone and approve only a trusted PC.");
                 ui.label(theme::muted(
                     "Some phones require an additional USB debugging permission for input. Protected apps may display a black screen.",
                 ));
@@ -315,7 +315,7 @@ impl PhonePage {
                         ui.label(theme::muted(if p.view_only {
                             "View only. Input is disabled."
                         } else {
-                            "Use your mouse and keyboard in the scrcpy window. Drag files there to send them to the phone."
+                            "Control the phone in scrcpy. Drop files there to send them."
                         }));
                         if p.record {
                             ui.colored_label(theme::pal().warn, "Recording to MKV");

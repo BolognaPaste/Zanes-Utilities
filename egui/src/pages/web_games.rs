@@ -132,7 +132,7 @@ impl GamesPage {
             self.pending = None;
         }
     }
-    pub fn show(&mut self, ui: &mut Ui, settings: &mut Settings, profile: &std::path::Path) {
+    pub fn show(&mut self, ui: &mut Ui, settings: &mut Settings, profile: &std::path::Path, filters: &std::path::Path) {
         let ctx = ui.ctx().clone();
         self.poll(&ctx);
         let before = settings.web_games.clone();
@@ -144,7 +144,7 @@ impl GamesPage {
         ui.horizontal_wrapped(|ui| {
             theme::title(ui, "Web games");
             if ui.add(theme::primary_button("Coolmath Games")).clicked()
-                && let Err(e) = self.players.play(None, prefs.block_ads, profile)
+                && let Err(e) = self.players.play(None, prefs.block_ads, profile, filters)
             {
                 self.warning = Some(e);
             }
@@ -170,7 +170,7 @@ impl GamesPage {
                 refresh = ui.add_enabled(self.pending.is_none(), egui::Button::new("Refresh")).clicked();
             });
             ui.horizontal_wrapped(|ui| {
-                ui.checkbox(&mut prefs.block_ads, "Block ads").on_hover_text("Applies to newly opened game windows.");
+                ui.checkbox(&mut prefs.block_ads, "Block ads").on_hover_text("New players use the same filter lists as FMHY.");
                 let mut adult = prefs.adult;
                 if ui.add_enabled(self.pending.is_none(), egui::Checkbox::new(&mut adult, "Show 18+ games")).changed() {
                     if adult {
@@ -251,7 +251,7 @@ impl GamesPage {
                             .on_hover_cursor(egui::CursorIcon::PointingHand)
                             .on_hover_text(format!("{}\n{}", game.title, game.desc))
                             .clicked()
-                            && let Err(e) = self.players.play(Some(game), ads, profile)
+                            && let Err(e) = self.players.play(Some(game), ads, profile, filters)
                         {
                             self.warning = Some(e);
                         }
@@ -310,7 +310,9 @@ mod tests {
         }
         let mut h =
             Harness::builder().with_size([980., 740.]).with_accessibility_check(false).with_context_setup(theme::install).build_ui_state(
-                |ui, (page, settings): &mut (GamesPage, Settings)| page.show(ui, settings, std::path::Path::new("test")),
+                |ui, (page, settings): &mut (GamesPage, Settings)| {
+                    page.show(ui, settings, std::path::Path::new("test"), std::path::Path::new("test/FMHy"))
+                },
                 (page, settings),
             );
         h.run_steps(3);

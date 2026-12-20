@@ -1,5 +1,6 @@
 //! Embedded FMHY directory and its Settings section.
 mod browser;
+pub(crate) use browser::Filter;
 pub mod popup;
 use crate::theme;
 use browser::Browser;
@@ -61,6 +62,12 @@ impl Fmhy {
             let _ = b.view.set_visible(false);
             self.hidden = true;
         }
+    }
+    pub(crate) fn game_filters(&mut self, ctx: &egui::Context, enabled: bool) -> &Path {
+        if enabled {
+            self.update(ctx, false);
+        }
+        &self.dir
     }
     fn update(&mut self, ctx: &egui::Context, force: bool) {
         if self.loading.is_some() || !force && self.checked.is_some_and(|t| t.elapsed() < Duration::from_secs(3600)) {
@@ -174,9 +181,7 @@ impl Fmhy {
     pub fn shortcuts(&mut self, ui: &mut Ui, settings: &mut Settings) {
         let prefs = &settings.fmhy;
         let draft = self.draft.get_or_insert_with(|| prefs.clone());
-        ui.label(theme::muted(
-            "Each shortcut opens a separate window. Leave the name blank to use the site name. Clear both fields to remove a shortcut.",
-        ));
+        ui.label(theme::muted("Leave the name blank to use the site name. Clear both fields to remove."));
         ui.add_space(8.);
         let mut save = false;
         for (i, l) in draft.links.iter_mut().enumerate() {
@@ -237,12 +242,21 @@ impl Fmhy {
             }
             self.windows.notify(Some(block));
         }
-        ui.label(theme::muted("Applies to FMHY pop-out windows. Reload open pages to apply changes. Lists refresh weekly."));
+        if ui.checkbox(&mut settings.web_games.block_ads, "Block ads in Web games").changed() {
+            settings.save();
+            if settings.save_failed {
+                settings.web_games.block_ads = !settings.web_games.block_ads;
+                self.filter_error = "Could not save the game blocker setting.".into();
+            } else {
+                self.filter_error.clear();
+            }
+        }
+        ui.label(theme::muted("FMHY and Web games share weekly lists. Reopen games after changing blocking."));
         if !self.filter_error.is_empty() {
             ui.colored_label(theme::pal().warn, &self.filter_error);
         }
         ui.add_space(8.);
-        if block && !preview && ui.is_rect_visible(ui.min_rect()) {
+        if (block || settings.web_games.block_ads) && !preview && ui.is_rect_visible(ui.min_rect()) {
             self.update(ui.ctx(), false)
         }
         if ui.add_enabled(self.loading.is_none() && !preview, egui::Button::new("Update filter lists now")).clicked() {

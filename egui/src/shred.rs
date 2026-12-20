@@ -605,7 +605,7 @@ impl Stats {
     /// Forgets the totals and deletes their file.
     pub fn reset(&mut self) {
         self.totals = Totals::default();
-        self.save_failed = fs::remove_file(&self.path).is_err_and(|err| err.kind() != io::ErrorKind::NotFound);
+        self.save_failed = self.protection.remove(&self.path).is_err_and(|err| err.kind() != io::ErrorKind::NotFound);
     }
 }
 

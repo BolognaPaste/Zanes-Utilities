@@ -73,7 +73,7 @@ Run these in the repository root. The workspace selects the desktop app automati
 | 03 | **Game optimizer** | Choose visual quality, balance or frame rate. Review recommendations and undo supported changes. |
 | 04 | **Chat & voice** | Host a room, invite friends through a browser or join another server. Add voice with Mumble. |
 | 05 | **Media player** | Browse local videos, play a filtered queue or sign in to Jellyfin. |
-| 06 | **Web games** | Browse the catalog and open each game in a separate player window. |
+| 06 | **Web games** | Play in separate windows with the same ad filter lists as FMHY. |
 | 07 | **FMHY** | Explore the directory, save four shortcuts and manage filters for pop-out windows. |
 | 08 | **Driver updater** | Search installed drivers, compare manufacturer versions and review Windows Update offers. |
 | 09 | **Phone Link** | Mirror an Android phone over USB, control it, record the display or take screenshots. |
@@ -114,7 +114,9 @@ Run these in the repository root. The workspace selects the desktop app automati
 
 ## Your data
 
-The Rust app uses `%APPDATA%\Zanes Utilities Native`. It keeps the old desktop profile separate. Existing `.zvault` files can be opened directly. WebView2 manages browser sessions separately from encrypted settings.
+Your encrypted profile lives in `%APPDATA%\Zanes Utilities Native\Zanes.zudb`. The default key is bound to this PC and Windows account. **Before changing PCs or reinstalling Windows**, turn on **Settings → App lock**, close the app and copy the database. Keep the password safe. There is no password reset.
+
+The first run imports the previous native profile. The old Electron profile, WebView2 sessions, external tools, media files, downloads and `.zvault` files stay separate. See the [profile guide](docs/GUIDE.md) for details.
 
 **Home → Manage data** clears shredding totals or resets the native profile. The [user guide](docs/GUIDE.md) explains what a reset preserves, where recordings go and how to undo optimizer changes.
 

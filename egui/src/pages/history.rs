@@ -91,12 +91,7 @@ impl HistoryPage {
                             ui.label(RichText::new("Tick exactly two scans to compare.").color(theme::pal().bad));
                             ui.add_space(4.0);
                         }
-                        super::hero(
-                            ui,
-                            "Compare two scans",
-                            "Every file you scan is saved here, on this PC only. Tick two scans on the left, then press Compare selected.",
-                            |_| {},
-                        );
+                        super::hero(ui, "Compare two scans", "Select two scans, then choose Compare selected.", |_| {});
                     }
                 }
             });
