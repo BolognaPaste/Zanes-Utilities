@@ -169,6 +169,36 @@ fn a_link_that_leads_to_a_protected_folder_is_protected() {
 }
 
 #[test]
+fn protected_folders_configured_through_an_alias_also_cover_their_real_paths() {
+    // Exercise different spellings of the same location even on volumes without 8.3 names.
+    let sandbox = Sandbox::new("guard-alias");
+    let real = sandbox.dir("real");
+    let programs = sandbox.dir("real/Programs");
+    let system = sandbox.dir("real/Windows");
+    let child = sandbox.file("real/Windows/example.txt", b"fixture");
+    let alias = sandbox.path("alias");
+    let second = sandbox.path("second");
+    junction(&alias, &real);
+    junction(&second, &programs);
+    let guard = Protected::new(
+        |key| match key {
+            "ProgramFiles" => Some(alias.join("Programs").to_string_lossy().into_owned()),
+            "SystemRoot" => Some(alias.join("Windows").to_string_lossy().into_owned()),
+            _ => None,
+        },
+        None,
+    );
+    assert!(guard.covers(&alias.join("Programs")));
+    assert!(guard.covers(&programs));
+    assert!(guard.covers(&second));
+    assert!(guard.covers(&real));
+    assert!(guard.covers(&system));
+    assert!(guard.covers(&child));
+    assert!(!guard.covers(&sandbox.dir("real/Other")));
+    assert!(!guard.covers(&sandbox.dir("real/Programs/Example")));
+}
+
+#[test]
 fn this_pc_protects_its_real_folders() {
     let home = std::env::home_dir().expect("a home folder");
     assert!(is_protected(&home));

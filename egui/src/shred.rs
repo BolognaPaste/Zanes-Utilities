@@ -53,6 +53,16 @@ fn norm(path: &Path) -> Option<String> {
     Some(text.trim_end_matches(SEPARATORS).to_lowercase())
 }
 
+fn resolved_name(path: &Path) -> Option<String> {
+    fs::canonicalize(path).ok().and_then(|real| norm(&real))
+}
+
+/// Environment paths can themselves use 8.3 names or junctions. Keep the supplied
+/// spelling too, so protection still applies when a folder cannot be opened.
+fn protected_names(path: &Path) -> impl Iterator<Item = String> {
+    norm(path).into_iter().chain(resolved_name(path))
+}
+
 /// The drive or share a normalised path is on, in the same form.
 fn root_of(normalised: &str) -> String {
     let root: PathBuf = Path::new(normalised).components().take_while(|c| matches!(c, Component::Prefix(_) | Component::RootDir)).collect();
@@ -63,7 +73,7 @@ fn root_of(normalised: &str) -> String {
 /// profile and app-data folders together with every folder that contains one of them.
 #[derive(Clone, Debug)]
 pub struct Protected {
-    system: String,
+    system: Vec<String>,
     places: Vec<String>,
 }
 
@@ -71,7 +81,7 @@ impl Protected {
     /// Reads the folders from environment variables given by `env`, plus the user's home folder.
     pub fn new(env: impl Fn(&str) -> Option<String>, home: Option<PathBuf>) -> Self {
         let env = |key: &str| env(key).filter(|value| !value.is_empty());
-        let system = norm(Path::new(&env("SystemRoot").unwrap_or_else(|| r"C:\Windows".to_owned()))).unwrap_or_default();
+        let system = env("SystemRoot").unwrap_or_else(|| r"C:\Windows".to_owned());
         let mut folders: Vec<PathBuf> = ["ProgramFiles", "ProgramFiles(x86)", "ProgramData", "USERPROFILE", "APPDATA", "LOCALAPPDATA"]
             .into_iter()
             .filter_map(env)
@@ -81,7 +91,10 @@ impl Protected {
             folders.extend(home.parent().map(Path::to_owned));
             folders.push(home);
         }
-        Self { system, places: folders.iter().filter_map(|folder| norm(folder)).collect() }
+        Self {
+            system: protected_names(Path::new(&system)).collect(),
+            places: folders.iter().flat_map(|folder| protected_names(folder)).collect(),
+        }
     }
 
     /// The protected places of this PC.
@@ -91,17 +104,19 @@ impl Protected {
 
     fn covers_normalised(&self, n: &str) -> bool {
         let inside = |folder: &str, path: &str| path.strip_prefix(folder).is_some_and(|rest| rest.starts_with(MAIN_SEPARATOR));
-        root_of(n) == n || n == self.system || inside(&self.system, n) || self.places.iter().any(|place| place == n || inside(n, place))
+        root_of(n) == n
+            || self.system.iter().any(|system| n == system || inside(system, n))
+            || self.places.iter().any(|place| place == n || inside(n, place))
     }
 
-    /// True when `path` must not be shredded. A path that cannot be resolved counts as protected.
+    /// True when `path` must not be shredded. Refuse paths that cannot be made absolute.
     pub fn covers(&self, path: &Path) -> bool {
         let Some(n) = norm(path) else { return true };
         if self.covers_normalised(&n) {
             return true;
         }
         // The same check on where the path really leads, so a short (8.3) name or a link into a protected folder is caught.
-        fs::canonicalize(path).ok().and_then(|real| norm(&real)).is_some_and(|real| self.covers_normalised(&real))
+        resolved_name(path).is_some_and(|real| self.covers_normalised(&real))
     }
 }
 
