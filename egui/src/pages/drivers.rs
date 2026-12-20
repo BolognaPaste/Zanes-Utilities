@@ -185,7 +185,13 @@ impl Drivers {
                         self.install(ctx, settings.drivers.restore)
                     }
                 }
-                ResultData::Installed(rows) => self.installed = Some(rows),
+                ResultData::Installed(rows) => {
+                    if self.preview {
+                        use std::io::Write;
+                        let _ = writeln!(std::io::stdout(), "installed drivers={}", rows.len());
+                    }
+                    self.installed = Some(rows);
+                }
                 ResultData::Manufacturers(rows) => self.vendors = Some(rows),
                 ResultData::Saved(file) => self.installer = Some(file),
                 ResultData::Launched => {

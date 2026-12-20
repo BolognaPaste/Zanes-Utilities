@@ -91,8 +91,6 @@ struct State {
     base: String,
     token: String,
     name: String,
-    sid: String,
-    ack: f64,
     /// Raised on every join and leave, so an old event loop knows to stop.
     generation: u64,
     on: bool,
@@ -125,15 +123,7 @@ impl Remote {
             .timeout_global(Some(CALL_TIME))
             .build();
         Self(Arc::new(Inner {
-            state: Mutex::new(State {
-                base: String::new(),
-                token: String::new(),
-                name: String::new(),
-                sid: String::new(),
-                ack: 0.0,
-                generation: 0,
-                on: false,
-            }),
+            state: Mutex::new(State { base: String::new(), token: String::new(), name: String::new(), generation: 0, on: false }),
             emit: Box::new(emit),
             state_file: dir.join("remote.json"),
             id_file: dir.join("identities.json"),
@@ -209,18 +199,18 @@ impl Remote {
 
     /// A request that needs the sign-in. A 401 ends the connection.
     fn authed(&self, method: &str, path: &str, body: Option<&Value>) -> RemoteResult<Value> {
-        let (base, token) = {
+        let (base, token, generation) = {
             let state = self.lock();
             if !state.on {
                 return Err(RemoteError::new("You are not connected to a server."));
             }
-            (state.base.clone(), state.token.clone())
+            (state.base.clone(), state.token.clone(), state.generation)
         };
         let result = self.call(&base, &token, method, path, body, CALL_TIME);
         if let Err(err) = &result
             && err.status == Some(401)
         {
-            self.end("Your session ended. Join again.");
+            self.end_session(generation, "Your session ended. Join again.");
         }
         result
     }
@@ -228,7 +218,7 @@ impl Remote {
     /// Joins a server and starts listening for its events. Returns the server's name. Blocks while it talks to the
     /// server, so call it off the window's thread.
     pub fn join(&self, address: &str, name: &str, password: &str) -> RemoteResult<String> {
-        self.leave();
+        let joining = self.disconnect();
         let base = normalize(address)?;
         let name = name.trim();
         if name.is_empty() {
@@ -261,22 +251,23 @@ impl Remote {
         let joined = self.call(&base, "", "POST", "/api/join", Some(&Value::Object(body)), CALL_TIME)?;
         let token = joined.get("token").and_then(Value::as_str).unwrap_or_default().to_owned();
         let me_name = joined.pointer("/me/name").and_then(Value::as_str).filter(|n| !n.is_empty()).unwrap_or(name).to_owned();
-        if let (Some(id), Some(key)) = (server_id, key.as_ref()) {
-            self.save_key(id, key);
-        }
         let generation = {
             let mut state = self.lock();
+            if state.generation != joining {
+                return Err(RemoteError::new("Join cancelled."));
+            }
+            if let (Some(id), Some(key)) = (server_id, key.as_ref()) {
+                self.save_key(id, key);
+            }
+            let saved = json!({ "address": base, "name": me_name });
+            let _ = self.0.protection.write(&self.0.state_file, saved.to_string().as_bytes());
             state.base = base.clone();
             state.token = token;
             state.name = me_name.clone();
             state.on = true;
-            state.sid.clear();
-            state.ack = 0.0;
             state.generation += 1;
             state.generation
         };
-        let saved = json!({ "address": base, "name": me_name });
-        let _ = self.0.protection.write(&self.0.state_file, saved.to_string().as_bytes());
         let me = self.clone();
         std::thread::spawn(move || me.live(generation));
         Ok(server_name)
@@ -286,16 +277,20 @@ impl Remote {
         self.lock().generation == generation
     }
 
-    fn connect(&self, base: &str, token: &str) -> RemoteResult<()> {
+    fn connect(&self, base: &str, token: &str) -> RemoteResult<String> {
         let r = self.call(base, token, "POST", "/api/connect", Some(&json!({})), CALL_TIME)?;
-        let mut state = self.lock();
-        state.sid = r.get("sid").and_then(Value::as_str).unwrap_or_default().to_owned();
-        state.ack = 0.0;
-        Ok(())
+        r.get("sid")
+            .and_then(Value::as_str)
+            .filter(|sid| !sid.is_empty())
+            .map(str::to_owned)
+            .ok_or_else(|| RemoteError::new("The server did not open an event stream."))
     }
 
     /// Long-polls the server's events until the connection is left or ends.
     fn live(&self, generation: u64) {
+        // A late connect or poll from a previous session must never move a new stream's cursor.
+        let mut sid = String::new();
+        let mut ack = 0.0;
         let mut fails: u64 = 0;
         let mut offline = false;
         let back = |offline: &mut bool| {
@@ -306,22 +301,20 @@ impl Remote {
             }
         };
         loop {
-            let (base, token, sid) = {
+            let (base, token) = {
                 let state = self.lock();
                 if state.generation != generation {
                     return;
                 }
-                (state.base.clone(), state.token.clone(), state.sid.clone())
+                (state.base.clone(), state.token.clone())
             };
             let result = (|| {
                 if sid.is_empty() {
-                    self.connect(&base, &token)?;
+                    sid = self.connect(&base, &token)?;
+                    if !self.current(generation) {
+                        return Err(RemoteError::new("Disconnected."));
+                    }
                 }
-                // A new stream starts again from event 0.
-                let (sid, ack) = {
-                    let state = self.lock();
-                    (state.sid.clone(), state.ack)
-                };
                 let path = format!("/api/poll?sid={}&ack={}", encode(&sid), js_number(ack));
                 self.call(&base, &token, "GET", &path, None, POLL_CALL_TIME)
             })();
@@ -333,14 +326,17 @@ impl Remote {
                     back(&mut offline);
                     fails = 0;
                     if let Some(n) = r.get("n").and_then(Value::as_f64) {
-                        self.lock().ack = n;
+                        ack = n;
                     }
                     for raw in r.get("events").and_then(Value::as_array).into_iter().flatten() {
+                        if !self.current(generation) {
+                            return;
+                        }
                         let Ok(event) = serde_json::from_value::<Event>(raw.clone()) else { continue };
                         let kicked = event == Event::Kicked;
                         (self.0.emit)(event);
                         if kicked {
-                            self.end("You were removed from this server.");
+                            self.end_session(generation, "You were removed from this server.");
                             return;
                         }
                     }
@@ -350,25 +346,30 @@ impl Remote {
                 }
                 Err(err) => {
                     if err.status == Some(401) {
-                        self.end("Your session ended. Join again.");
+                        self.end_session(generation, "Your session ended. Join again.");
                         return;
                     }
                     if err.status == Some(410) {
                         match self.connect(&base, &token) {
-                            Ok(()) => {
+                            Ok(new_sid) => {
                                 if !self.current(generation) {
                                     return;
                                 }
+                                sid = new_sid;
+                                ack = 0.0;
                                 offline = true;
                                 back(&mut offline);
                                 continue;
                             }
                             Err(again) if again.status == Some(401) => {
-                                self.end("Your session ended. Join again.");
+                                self.end_session(generation, "Your session ended. Join again.");
                                 return;
                             }
                             Err(_) => {}
                         }
+                    }
+                    if !self.current(generation) {
+                        return;
                     }
                     if !offline {
                         offline = true;
@@ -383,26 +384,34 @@ impl Remote {
 
     /// Ends the connection and tells the window why.
     pub fn end(&self, notice: &str) {
+        let generation = self.lock().generation;
+        self.end_session(generation, notice);
+    }
+
+    fn end_session(&self, generation: u64, notice: &str) {
         {
             let mut state = self.lock();
-            if !state.on {
+            if !state.on || state.generation != generation {
                 return;
             }
             state.generation += 1;
             state.on = false;
             state.token.clear();
-            state.sid.clear();
         }
         (self.0.emit)(Event::Ended { notice: notice.to_owned() });
     }
 
     /// Leaves the server quietly.
     pub fn leave(&self) {
+        self.disconnect();
+    }
+
+    fn disconnect(&self) -> u64 {
         let mut state = self.lock();
         state.generation += 1;
         state.on = false;
         state.token.clear();
-        state.sid.clear();
+        state.generation
     }
 
     pub fn snapshot(&self) -> RemoteResult<Snapshot> {

@@ -48,6 +48,10 @@ The native app has its own local report in **Settings → Diagnostics**.
 `egui/` holds a rewrite of the app as a native Windows program in Rust with [egui](https://github.com/emilk/egui), so it no longer needs
 Electron or Node to run. All 14 tools have native entries. This alpha build lives alongside the original Electron app.
 
+See the [Rust migration checks](egui/PARITY.md) for coverage by tool, live checks and how to repeat them.
+Use **Home → Manage data** to clear shredding stats or reset the native profile. Reset keeps your app lock, encryption keys,
+vaults, chat and voice data, optimizer backups and original files. It asks before removing converted audio copies.
+
 Rebuilt so far: the app shell (navigation, Home, theme), **Beta Chat/VoiceChat**, the **Game crash analyzer** with **Past scans**, the
 **File shredder**, the **Encrypted vault**, the **App lock**, the **Game library**, the **Game optimizer**, **Media player**, **Web games**, **FMHY**,
 **Driver updater**, **Phone Link**, **SSH terminal**, **Data protection** and **Settings**.
@@ -128,7 +132,8 @@ results for 30 minutes. Refresh fetches a new list. Featured games remain listed
 The category, ad blocking and adult filter are saved with your settings. Games marked 18+ are hidden until you confirm. The ad filter
 is on by default and changes apply to newly opened windows. Close a player with **Close game** or the window's close button. Locking
 or exiting the app closes all players. WebView2 manages site data separately under `%LOCALAPPDATA%\Zanes Utilities Native`, with
-different profiles for GameMonetize and Coolmath. These profiles are outside the app's encrypted settings.
+different profiles for GameMonetize and Coolmath. With `--data-dir`, both player profiles stay in the selected folder.
+These profiles are outside the app's encrypted settings.
 
 Run `cargo test --test web_games -- --ignored` to check the live catalog, a thumbnail and both player sites. This opens player windows.
 

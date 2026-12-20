@@ -587,8 +587,15 @@ impl App {
             if shot.settled_frames >= 5 {
                 use std::io::Write;
                 if !self.lock.locked() {
-                    let _ = writeln!(std::io::stdout(), "preview {:?} games={} section={:?} library={} scans={}",
-                        self.page, self.games.count(), self.settings_page.section(), self.library.counts().0, self.history.scans.len());
+                    let _ = writeln!(
+                        std::io::stdout(),
+                        "preview {:?} games={} section={:?} library={} scans={}",
+                        self.page,
+                        self.games.count(),
+                        self.settings_page.section(),
+                        self.library.counts().0,
+                        self.history.scans.len()
+                    );
                 }
                 shot.requested = true;
                 let (path, saved, repaint) = (shot.path.clone(), shot.saved.clone(), ctx.clone());

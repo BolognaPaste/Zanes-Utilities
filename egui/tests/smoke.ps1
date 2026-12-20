@@ -2,6 +2,7 @@
 param(
     [string]$OutputRoot = [System.IO.Path]::GetTempPath(),
     [switch]$Online,
+    [switch]$ReadDrivers,
     [switch]$Release
 )
 $ErrorActionPreference = 'Stop'
@@ -46,11 +47,17 @@ if ($Online) {
     $cases['games']='--page games'
     $cases['fmhy']='--page fmhy'
 }
+if ($ReadDrivers) {
+    $cases['inventory']='--page drivers --driver-tab installed'
+}
 $failed = @()
 foreach ($case in $cases.GetEnumerator()) {
     $name=$case.Key
     $target=Join-Path $root "$name.png"
-    $arguments = $case.Value + " --art off --data-dir ""$profileDir"" --screenshot ""$target"""
+    # A saved search for Steam or Epic triggers another scan on startup. Keep those
+    # markers out of later previews, which don't have the fake store paths.
+    $data = if ($name -eq 'library') { Join-Path $root 'library-profile' } else { $profileDir }
+    $arguments = $case.Value + " --art off --data-dir ""$data"" --screenshot ""$target"""
     $p=Start-Process -WindowStyle Hidden -FilePath $exe -ArgumentList $arguments -PassThru -RedirectStandardError "$root\$name.err" -RedirectStandardOutput "$root\$name.log"
     if (!$p.WaitForExit(120000)) { $p.Kill(); $p.WaitForExit() }
     $p.Refresh()
@@ -58,6 +65,7 @@ foreach ($case in $cases.GetEnumerator()) {
     $route = switch ($name) {
         'local-player' { 'Media' }
         'games' { 'WebGames' }
+        'inventory' { 'Drivers' }
         { $_ -in 'lock','data','shortcuts','blocker','diagnostics' } { 'Settings' }
         default { $name }
     }
@@ -65,6 +73,8 @@ foreach ($case in $cases.GetEnumerator()) {
     $sections = @{ lock='AppLock'; data='DataProtection'; shortcuts='Fmhy'; blocker='Blocker'; diagnostics='Diagnostics'; settings='Appearance' }
     if ($sections.ContainsKey($name)) { $ready = $ready -and $log.Contains("section=$($sections[$name]) ") }
     if ($name -eq 'library') { $ready = $ready -and $log.Contains('library=2 ') }
+    else { $ready = $ready -and $log.Contains('library=0 ') }
+    if ($name -eq 'inventory') { $ready = $ready -and $log -match 'installed drivers=[1-9]' }
     if ($name -in 'crash','history') { $ready = $ready -and $log -match 'scans=2\b' }
     if ($name -eq 'local-player') { $ready = $ready -and $log.Contains('media playing') -and !$log.Contains('media error') }
     if ($name -eq 'fmhy') { $ready = $ready -and $log.Contains('FMHY navigation true') }

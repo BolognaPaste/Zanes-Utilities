@@ -709,6 +709,41 @@ fn this_app_can_join_a_server_run_by_the_electron_app() {
 }
 
 #[test]
+fn leaving_during_a_slow_join_does_not_reopen_the_chat() {
+    let sandbox = Sandbox::new("cancel-join");
+    let (remote, _) = remote(&sandbox);
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = listener.local_addr().unwrap().to_string();
+    let worker = remote.clone();
+    let pending = std::thread::spawn(move || worker.join(&addr, "Alex", ""));
+    for body in [r#"{"name":"Fixture","id":"abcdef1234567890"}"#, r#"{"token":"example"}"#] {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+        let mut input = BufReader::new(&socket);
+        let mut size = 0;
+        loop {
+            let mut line = String::new();
+            assert_ne!(input.read_line(&mut line).unwrap(), 0);
+            if line.trim().is_empty() {
+                break;
+            }
+            if let Some(n) = line.to_lowercase().strip_prefix("content-length:") {
+                size = n.trim().parse::<usize>().unwrap();
+            }
+        }
+        if size > 0 {
+            input.read_exact(&mut vec![0; size]).unwrap();
+            remote.leave();
+        }
+        write!(socket, "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}", body.len()).unwrap();
+    }
+    assert_eq!(pending.join().unwrap().unwrap_err().message, "Join cancelled.");
+    assert!(!remote.status().on);
+    assert!(!sandbox.path("client/remote.json").exists());
+    assert!(!sandbox.path("client/identities.json").exists());
+}
+
+#[test]
 fn joining_keeps_the_same_identity_and_a_removed_member_is_told() {
     let run = start("remote-own");
     run.hub.lock().unwrap().set_password("pass word").unwrap();
@@ -717,6 +752,9 @@ fn joining_keeps_the_same_identity_and_a_removed_member_is_told() {
     let address = format!("localhost:{}", run.port);
     remote.join(&address, "Wanda", "pass word").unwrap();
     let first = remote.snapshot().unwrap().me.id;
+    // Join returns before the listener is running. Wait for its first event before
+    // testing the server's two overlapping stream subscriptions below.
+    wait_for(&events, |e| matches!(e, Event::Members { .. }));
     remote.leave();
     // A new join with another name is still the same person, thanks to the saved recovery code.
     remote.join(&address, "Wanda again", "pass word").unwrap();
