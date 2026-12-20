@@ -13,6 +13,7 @@ The [Windows dependency inventory](docs/DEPENDENCIES.md) lists the package versi
 | [windows-rs](https://github.com/microsoft/windows-rs) | Windows system interfaces |
 | [russh](https://github.com/Eugeny/russh), [russh-sftp](https://github.com/AspectUnk/russh-sftp) and [vt100](https://crates.io/crates/vt100) | Terminal and file transfers |
 | [adblock](https://crates.io/crates/adblock) | Network request filtering and cosmetic rules |
+| [redb](https://github.com/cberner/redb) | Transactional storage for encrypted profile records |
 
 ## External programs and services
 

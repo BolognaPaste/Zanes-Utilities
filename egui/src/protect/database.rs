@@ -29,7 +29,9 @@ fn damaged() -> io::Error {
 #[derive(Debug)]
 pub(super) struct Locked;
 impl std::fmt::Display for Locked {
-    fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result { f.write_str("Profile is locked.") }
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Profile is locked.")
+    }
 }
 impl std::error::Error for Locked {}
 fn locked() -> io::Error {
@@ -307,7 +309,7 @@ impl Profile {
         let recovered = unwrap(&get(&db, HEADER)?, password, self.device)?;
         verify(&db, &recovered)?;
         // Refuse to retire old keys if another process edited any source while we migrated.
-        for (path,hash) in &cleanup {
+        for (path, hash) in &cleanup {
             if Sha256::digest(fs::read(path)?).as_slice() != hash {
                 return Err(io::Error::other("Profile changed during import. Close other copies and retry."));
             }
@@ -317,7 +319,7 @@ impl Profile {
             fs::rename(temp, &file)?;
         } else {
             // Publish without replacing another instance's concurrent migration.
-            publish(temp,&file)?;
+            publish(temp, &file)?;
         }
         self.db = Some(db);
         self.key = Some(key);
@@ -334,18 +336,20 @@ impl Profile {
 // MoveFileW refuses to replace an existing destination and also works on volumes
 // without hard links, including removable storage used by password profiles.
 #[cfg(windows)]
-fn publish(from:&Path,to:&Path) -> io::Result<()> {
+fn publish(from: &Path, to: &Path) -> io::Result<()> {
     use std::os::windows::ffi::OsStrExt;
     use windows_sys::Win32::Storage::FileSystem::MoveFileW;
-    let wide = |p:&Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
-    let (src,dst)=(wide(from),wide(to));
+    let wide = |p: &Path| p.as_os_str().encode_wide().chain([0]).collect::<Vec<_>>();
+    let (src, dst) = (wide(from), wide(to));
     // SAFETY: Both paths are nul-terminated and live for the duration of the call.
-    if unsafe { MoveFileW(src.as_ptr(),dst.as_ptr()) } == 0 { return Err(io::Error::last_os_error()) }
+    if unsafe { MoveFileW(src.as_ptr(), dst.as_ptr()) } == 0 {
+        return Err(io::Error::last_os_error());
+    }
     Ok(())
 }
 #[cfg(not(windows))]
-fn publish(from:&Path,to:&Path) -> io::Result<()> {
-    fs::hard_link(from,to)?;
+fn publish(from: &Path, to: &Path) -> io::Result<()> {
+    fs::hard_link(from, to)?;
     fs::remove_file(from)
 }
 
@@ -546,15 +550,15 @@ mod tests {
         let root = &dir.0;
         let file = root.join("settings.json");
         let old = Protection::start_with(Keystore::without_windows(root));
-        old.write(&file,b"{}").unwrap();
+        old.write(&file, b"{}").unwrap();
         old.use_password("old secret").unwrap();
         drop(old);
-        let mut p = Profile::start(root,||panic!("no hardware needed")).unwrap();
+        let mut p = Profile::start(root, || panic!("no hardware needed")).unwrap();
         assert!(p.pending());
         assert!(p.unlock("wrong").is_err());
         assert!(root.join(keystore::LOC).exists() && file.exists());
         p.unlock("old secret").unwrap();
-        assert_eq!(p.read(&file).unwrap(),b"{}");
+        assert_eq!(p.read(&file).unwrap(), b"{}");
         assert!(!root.join(keystore::LOC).exists() && !file.exists());
     }
 
@@ -562,13 +566,13 @@ mod tests {
     fn damaged_ciphertext_does_not_start_an_empty_profile() {
         let dir = Temp::new();
         let root = &dir.0;
-        let profile = Profile::start(root,|| Ok([8;32])).unwrap();
-        let (db,_) = profile.active().unwrap();
+        let profile = Profile::start(root, || Ok([8; 32])).unwrap();
+        let (db, _) = profile.active().unwrap();
         let tx = db.begin_write().unwrap();
-        tx.open_table(TABLE).unwrap().insert(id("settings.json").as_slice(),b"damaged".as_slice()).unwrap();
+        tx.open_table(TABLE).unwrap().insert(id("settings.json").as_slice(), b"damaged".as_slice()).unwrap();
         tx.commit().unwrap();
         drop(profile);
-        assert!(Profile::start(root,||Ok([8;32])).is_err());
+        assert!(Profile::start(root, || Ok([8; 32])).is_err());
         assert!(root.join(FILE).exists());
     }
 

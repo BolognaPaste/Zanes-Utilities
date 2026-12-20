@@ -169,7 +169,7 @@ impl Voice {
             let ini = voice.dir.join("server.ini");
             let state = voice.lock();
             let cfg = &state.cfg;
-            if std::fs::read_to_string(&ini).is_ok_and(|s|s==voice.ini(cfg.port,cfg.lan,&cfg.password)) {
+            if std::fs::read_to_string(&ini).is_ok_and(|s| s == voice.ini(cfg.port, cfg.lan, &cfg.password)) {
                 let _ = std::fs::remove_file(ini);
             }
         }

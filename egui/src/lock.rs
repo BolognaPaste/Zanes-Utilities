@@ -249,7 +249,7 @@ impl AppLock {
         }
         let right = js_len(password) <= MAX_CHECKED
             && if self.protection.is_database() {
-                self.protection.check_profile(password).map_err(|e|Refused::new(format!("Could not open the profile. {e}")))?
+                self.protection.check_profile(password).map_err(|e| Refused::new(format!("Could not open the profile. {e}")))?
             } else if self.data_password() {
                 self.protection.unlock_with_password(password)
             } else {

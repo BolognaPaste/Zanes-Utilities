@@ -327,9 +327,9 @@ impl Protection {
         write_whole(path, sealed.as_deref().unwrap_or(bytes))
     }
 
-    pub(crate) fn check_profile(&self, password:&str) -> io::Result<bool> {
-        let mut state = self.state().ok_or_else(||io::Error::other(NOT_NOW))?;
-        let db = state.db.as_mut().ok_or_else(||io::Error::other(NOT_NOW))?;
+    pub(crate) fn check_profile(&self, password: &str) -> io::Result<bool> {
+        let mut state = self.state().ok_or_else(|| io::Error::other(NOT_NOW))?;
+        let db = state.db.as_mut().ok_or_else(|| io::Error::other(NOT_NOW))?;
         match db.unlock(password) {
             Ok(()) => {
                 state.unlocked |= state.pending;
@@ -347,7 +347,9 @@ impl Protection {
         if password.is_empty() || password.encode_utf16().count() > 256 {
             return false;
         }
-        if self.is_database() { return self.check_profile(password).unwrap_or(false); }
+        if self.is_database() {
+            return self.check_profile(password).unwrap_or(false);
+        }
         let status = self.status();
         if status.on && !status.pending {
             return store.verify_password(password);

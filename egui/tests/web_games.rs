@@ -101,7 +101,13 @@ fn live_player() {
             }
         });
         let profile = std::env::temp_dir().join(format!("zu-web-test-{:016x}", getrandom::u64().unwrap()));
-        let launch = json!({"profile":profile,"url":url,"title":"Web games test","how":"","block_ads":true,"size":[900,600]});
+        let filters = profile.join("FMHY");
+        std::fs::create_dir_all(&filters).unwrap();
+        let mut set = adblock::FilterSet::new(false);
+        set.add_filter_list("||example.org/test-banner.js$script\ncoolmathgames.com##.test-sponsor".into(), Default::default());
+        std::fs::write(filters.join(zanes_utilities::fmhy::CACHE), adblock::Engine::new_with_filter_set(set).serialize()).unwrap();
+        let launch =
+            json!({"profile":profile,"filters":filters,"url":url,"title":"Web games test","how":"","block_ads":true,"size":[900,600]});
         writeln!(child.stdin.as_mut().unwrap(), "{launch}").unwrap();
         let result = rx.recv_timeout(Duration::from_secs(45));
         drop(child.stdin.take());
