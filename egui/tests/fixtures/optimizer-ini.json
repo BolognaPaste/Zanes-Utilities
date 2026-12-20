@@ -1,0 +1,18 @@
+[
+  [
+    "",
+    "\n[ScalabilityGroups]\nsg.ShadingQuality=2\nsg.FoliageQuality=2\nsg.EffectsQuality=2\nsg.TextureQuality=3\nsg.PostProcessQuality=2\nsg.ReflectionQuality=2\nsg.GlobalIlluminationQuality=2\nsg.ShadowQuality=4\nsg.AntiAliasingQuality=1\nsg.ViewDistanceQuality=2\nsg.ResolutionQuality=77\n\n[/Script/Engine.GameUserSettings]\nFrameRateLimit=90.000000\n"
+  ],
+  [
+    "[Other]\nKey=value",
+    "[Other]\nKey=value\n\n[ScalabilityGroups]\nsg.ShadingQuality=2\nsg.FoliageQuality=2\nsg.EffectsQuality=2\nsg.TextureQuality=3\nsg.PostProcessQuality=2\nsg.ReflectionQuality=2\nsg.GlobalIlluminationQuality=2\nsg.ShadowQuality=4\nsg.AntiAliasingQuality=1\nsg.ViewDistanceQuality=2\nsg.ResolutionQuality=77\n\n[/Script/Engine.GameUserSettings]\nFrameRateLimit=90.000000\n"
+  ],
+  [
+    "[SCALABILITYGROUPS]\r\n sg.shadowQuality =3\r\n[Other]\r\nsg.TextureQuality=2\r\n",
+    "[SCALABILITYGROUPS]\r\nsg.ShadingQuality=2\r\nsg.FoliageQuality=2\r\nsg.EffectsQuality=2\r\nsg.TextureQuality=3\r\nsg.PostProcessQuality=2\r\nsg.ReflectionQuality=2\r\nsg.GlobalIlluminationQuality=2\r\nsg.AntiAliasingQuality=1\r\nsg.ViewDistanceQuality=2\r\nsg.ResolutionQuality=77\r\nsg.ShadowQuality=4\r\n[Other]\r\nsg.TextureQuality=2\r\n\r\n[/Script/Engine.GameUserSettings]\r\nFrameRateLimit=90.000000\r\n"
+  ],
+  [
+    "[/Script/Engine.GameUserSettings]\nFrameRateLimit=0\n",
+    "[/Script/Engine.GameUserSettings]\nFrameRateLimit=90.000000\n\n[ScalabilityGroups]\nsg.ShadingQuality=2\nsg.FoliageQuality=2\nsg.EffectsQuality=2\nsg.TextureQuality=3\nsg.PostProcessQuality=2\nsg.ReflectionQuality=2\nsg.GlobalIlluminationQuality=2\nsg.ShadowQuality=4\nsg.AntiAliasingQuality=1\nsg.ViewDistanceQuality=2\nsg.ResolutionQuality=77\n"
+  ]
+]

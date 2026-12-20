@@ -4,6 +4,14 @@ All notable changes to Zane's Utilities. Format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+### Repository cleanup
+
+- Added a root Cargo workspace. Run `cargo run --release` from the repository root to open the app.
+- The Rust app in `egui/` is now the only desktop build. Removed the old Electron app, installer configuration, npm setup and PowerShell helpers.
+- Moved the browser chat client and icon into native assets. Local builds can use `egui/tools/ffmpeg.exe`.
+- Added a Windows CI build, a downloadable executable artifact and an isolated test against the previous version.
+- Added a screenshot gallery and [user guide](docs/GUIDE.md).
+
 ### Native rewrite (Rust + egui)
 
 Added

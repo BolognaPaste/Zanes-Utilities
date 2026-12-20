@@ -21,10 +21,10 @@ use super::http::{self, Request, Response};
 use super::hub::{ChatError, ChatResult, Event, Hub, Me, SubId, join_request, js_string};
 use crate::store::random_hex;
 
-const HTML: &[u8] = include_bytes!("../../../chat-web.html");
-const WEB_JS: &[u8] = include_bytes!("../../../chat-web.js");
-const UI_JS: &[u8] = include_bytes!("../../../chat-ui.js");
-const CSS: &[u8] = include_bytes!("../../../chat.css");
+const HTML: &[u8] = include_bytes!("../../assets/chat/chat-web.html");
+const WEB_JS: &[u8] = include_bytes!("../../assets/chat/chat-web.js");
+const UI_JS: &[u8] = include_bytes!("../../assets/chat/chat-ui.js");
+const CSS: &[u8] = include_bytes!("../../assets/chat/chat.css");
 
 /// The web client's files, by path: the same files the Electron app serves.
 fn static_file(path: &str) -> Option<(&'static [u8], &'static str)> {

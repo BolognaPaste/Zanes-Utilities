@@ -1,5 +1,5 @@
 //! Parity with the Electron app: every fixture must give exactly what the JavaScript analyzer gave for it.
-//! `fixtures/expected.json` is recorded from the real crash-core.js and xml-deep.js by `fixtures/generate-expected.js`.
+//! `fixtures/expected.json` records the reference results from the 2.7.0 analyzer.
 
 use std::path::Path;
 

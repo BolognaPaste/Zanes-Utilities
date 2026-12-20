@@ -36,6 +36,7 @@ fn files(session: &mut Session, op: Op) -> Listing {
     }
 }
 #[test]
+#[ignore = "run tests/interop.ps1 for the external SSH fixture"]
 fn localhost_terminal_and_file_transfers() {
     let dir = std::env::temp_dir().join(format!("zu-ssh-{}-{}", std::process::id(), chrono::Utc::now().timestamp_micros()));
     fs::create_dir(&dir).unwrap();

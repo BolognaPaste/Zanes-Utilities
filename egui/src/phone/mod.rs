@@ -174,7 +174,7 @@ impl Tools {
         if let Ok(exe) = env::current_exe()
             && let Some(base) = exe.parent()
         {
-            dirs.extend([base.join("scrcpy"), base.join("resources/scrcpy"), base.join("resources/app.asar.unpacked/scrcpy")]);
+            dirs.extend([base.join("scrcpy"), base.join("resources/scrcpy")]);
             // Also support the repository layout for cargo run and local release builds.
             if let Some(target) = base.parent()
                 && target.ends_with("target")

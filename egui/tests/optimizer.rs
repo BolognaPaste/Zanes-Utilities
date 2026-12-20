@@ -1,13 +1,10 @@
 use serde_json::{Value, json};
-use std::process::Command;
 use zanes_utilities::optimizer::{Goal, Specs, rating::analyze};
 
 #[test]
 fn compare_with_electron() {
-    let out = Command::new("node").arg("tests/fixtures/optimizer-reference.js").output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let cases: Vec<(Specs, Value)> = serde_json::from_slice(&out.stdout).unwrap();
-    assert!(cases.len() > 90);
+    let cases: Vec<(Specs, Value)> = serde_json::from_str(include_str!("fixtures/optimizer-plans.json")).unwrap();
+    assert_eq!(cases.len(), 97);
     for (s, expected) in cases {
         let a = analyze(&s);
         assert_eq!(json!([a.tier, a.graphics, a.processor, a.memory]), expected["tiers"], "{s:?}");
@@ -158,12 +155,8 @@ fn malformed_settings_and_missing_backups_never_overwrite_the_game() {
 
 #[test]
 fn ini_output_matches_electron() {
-    let script = r#"const {ueEdit}=require('../optimizer-ipc')._test;
- const inputs=['','[Other]\nKey=value','[SCALABILITYGROUPS]\r\n sg.shadowQuality =3\r\n[Other]\r\nsg.TextureQuality=2\r\n','[/Script/Engine.GameUserSettings]\nFrameRateLimit=0\n'];
- console.log(JSON.stringify(inputs.map(s=>[s,ueEdit(s,{scale:77,fps:90,q:{aa:1,fx:2,tex:3,shadow:4}})])))"#;
-    let out = Command::new("node").args(["-e", script]).output().unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let cases: Vec<(String, String)> = serde_json::from_slice(&out.stdout).unwrap();
+    let cases: Vec<(String, String)> = serde_json::from_str(include_str!("fixtures/optimizer-ini.json")).unwrap();
+    assert_eq!(cases.len(), 4);
     for (input, expected) in cases {
         let cfg = GameCfg { scale: 77., fps: 90., aa: 1., fx: 2., tex: 3., shadow: 4. };
         assert_eq!(ini::edit(&input, cfg), expected);

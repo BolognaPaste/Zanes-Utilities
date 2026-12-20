@@ -3,12 +3,12 @@
   "configurations": [
     {
       "name": "start",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "cargo",
       "runtimeArgs": [
         "run",
-        "start"
-      ],
-      "port": 3000
+        "--locked",
+        "--release"
+      ]
     }
   ]
 }

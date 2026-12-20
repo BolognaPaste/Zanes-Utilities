@@ -1,21 +1,23 @@
-# Third-party notices (DRAFT)
+# Third-party components
 
-> Status: draft written in Phase 0 from general knowledge of each project. Licences below must be
-> confirmed against the exact versions you ship (DST-4, Phase 6). The scrcpy, cloudflared and Mumble
-> binaries were not in the review copy, so their versions are unknown here.
+Zane’s Utilities uses the libraries and programs listed below. The [project license](LICENSE) covers the project’s own code. Each dependency includes its own licensing information.
 
-| Component                                                            | Used for                                             | Licence (to confirm)                                                                                                                        |
-| -------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Electron and Chromium                                                | App shell                                            | MIT (Electron); Chromium bundles many BSD-style and other licences, shipped with Electron as `LICENSES.chromium.html`                       |
-| ssh2                                                                 | SSH and SFTP                                         | MIT                                                                                                                                         |
-| @xterm/xterm, @xterm/addon-fit                                       | Terminal view                                        | MIT                                                                                                                                         |
-| @ghostery/adblocker-electron                                         | Ad blocking engine                                   | MPL-2.0                                                                                                                                     |
-| ffmpeg-static (and the FFmpeg binary it downloads)                   | Audio fix and thumbnails                             | The npm wrapper and the FFmpeg build it fetches are published under GPL terms. Check the exact build and what that means for redistribution |
-| scrcpy                                                               | Phone mirroring                                      | Apache-2.0                                                                                                                                  |
-| cloudflared                                                          | Chat tunnel                                          | Apache-2.0                                                                                                                                  |
-| Mumble                                                               | Optional voice                                       | BSD-3-Clause                                                                                                                                |
-| uBlock Origin filter lists, EasyList, EasyPrivacy, Peter Lowe's list | Downloaded at runtime by the ad blocker, not bundled | Each list has its own licence (GPL, CC BY-SA and others); attribution belongs in the app's About page (WEB-2)                               |
+## Rust desktop application
 
-Development-only tools (electron-builder, ESLint, Prettier, TypeScript, Playwright) are not shipped.
+The [Windows dependency inventory](docs/DEPENDENCIES.md) lists the package versions and license expressions reported by Cargo for the Windows x64 build, including build tools. The [lockfile](Cargo.lock) records the exact dependency versions.
 
-The CycloneDX SBOM produced by `npm run sbom` lists every shipped npm package with its licence.
+| Component | Role |
+| --- | --- |
+| [eframe and egui](https://github.com/emilk/egui) | Desktop application and controls |
+| [wry](https://github.com/tauri-apps/wry) and [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) | Video, games and embedded web pages |
+| [windows-rs](https://github.com/microsoft/windows-rs) | Windows system interfaces |
+| [russh](https://github.com/Eugeny/russh), [russh-sftp](https://github.com/AspectUnk/russh-sftp) and [vt100](https://crates.io/crates/vt100) | Terminal and file transfers |
+| [adblock](https://crates.io/crates/adblock) | Network request filtering and cosmetic rules |
+
+## External programs and services
+
+The standalone Windows executable does not bundle FFmpeg, ADB, scrcpy, Mumble, cloudflared or the WebView2 runtime. Use the documentation and license files for the exact builds installed on your PC.
+
+The web directory downloads filter rules from uBlock Origin, EasyList, EasyPrivacy and Peter Lowe’s list. The browser and game catalog display third-party content. Those sources retain their own terms and attribution.
+
+The optional compatibility test uses Node.js and a temporary copy of [ssh2](https://github.com/mscdex/ssh2) as a loopback test server. Neither ships with the application.

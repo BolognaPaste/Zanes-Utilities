@@ -13,7 +13,7 @@ use zanes_utilities::media::Video;
 fn ffmpeg() -> Option<Command> {
     let exe = std::env::current_exe().ok()?;
     let adjacent = exe.with_file_name("ffmpeg.exe");
-    let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("../node_modules/ffmpeg-static/ffmpeg.exe");
+    let dev = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/ffmpeg.exe");
     let path = if adjacent.is_file() {
         adjacent
     } else if exe.starts_with(Path::new(env!("CARGO_MANIFEST_DIR")).join("target")) && dev.is_file() {

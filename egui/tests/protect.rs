@@ -313,7 +313,7 @@ fn a_forgotten_data_password_needs_both_files_deleted() {
 // ---- Interop with the Electron app ----------------------------------------------------------------------------------
 
 fn node(args: &[&std::ffi::OsStr], password: Option<&str>) -> serde_json::Value {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join("protect-interop.js");
+    let script = Path::new(&std::env::var_os("ZU_COMPAT_FIXTURES").expect("Run tests/interop.ps1")).join("protect-interop.js");
     let mut command = std::process::Command::new("node");
     command.arg(script).args(args).env_remove("ZU_PROTECT_PASSWORD");
     if let Some(password) = password {
@@ -325,6 +325,7 @@ fn node(args: &[&std::ffi::OsStr], password: Option<&str>) -> serde_json::Value 
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn files_and_keys_swap_with_the_electron_app() {
     let sandbox = Sandbox::new("interop");
     let dir = sandbox.0.as_os_str();

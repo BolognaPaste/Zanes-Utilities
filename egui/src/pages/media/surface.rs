@@ -206,7 +206,7 @@ mod tests {
     }
     #[test]
     fn movie_bytes_are_scoped() {
-        let path = Path::new(file!());
+        let path = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/data.bin"));
         let request = |uri| Request::builder().uri(uri).header("Range", "bytes=1-4").body(vec![]).unwrap();
         let reply = serve(path, request("/movie")).unwrap();
         assert_eq!(reply.status(), 206);

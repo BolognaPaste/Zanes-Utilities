@@ -1,17 +1,19 @@
-node_modules/
-dist/
-out/
-coverage/
-test-results/
-playwright-report/
+# Cargo and local optional tools
+/egui/target/
+/target/
+/egui/tools/*.exe
+/scrcpy/
+/cloudflared/
+/mumble/
+
+# Local archives and retired build output
+/ps.zip
+/node_modules/
+/dist/
+/out/
+/coverage/
+/test-results/
+/playwright-report/
 *.log
 .DS_Store
 Thumbs.db
-# Large third-party binaries are fetched/placed by hand and hash-checked; see binaries.sha256.json
-# (remove these lines if you want them committed)
-scrcpy/
-cloudflared/
-mumble/
-sbom.cdx.json
-# Rust build output of the native (egui) app
-egui/target/

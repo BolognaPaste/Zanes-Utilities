@@ -4,9 +4,9 @@ The native app has 14 tool entries. Home and Past scans are additional views. Th
 
 ## Windows release verification
 
-The December 19, 2026 run passed 323 regular Rust tests, 3 optional live Rust tests, 79 Electron tests and 22 release previews. Rust formatting, Clippy, Electron lint and formatting checks passed. The chat rejoin test exposed a timing assumption during the first run. After the fix it passed in the full suite and three additional runs.
+The December 19, 2026 workspace run passed 315 native tests, 8 isolated compatibility and SSH tests, 3 optional live tests and 22 release previews. Both debug and release builds launched from the repository root. Rust formatting and Clippy passed. Before removal, the old desktop app passed its 79 tests, lint and formatting checks.
 
-The release played a generated video, loaded FMHY, listed 102 web games and read 253 installed drivers. Counts vary by PC and feed. The final run isolated the sample game library in its own profile and confirmed that the other previews loaded no games from installed stores.
+The release played a generated video, loaded FMHY and listed 102 web games. The driver preview switched to Home during the first pass and read 251 installed drivers on retry. Counts vary by PC and feed. The sample game library had its own profile. All other previews loaded no games from installed stores.
 
 ## Coverage by tool
 
@@ -35,26 +35,30 @@ Reset keeps the lock and encryption keys, vaults, chat and voice data, optimizer
 
 ## Repeating the checks
 
-Run in PowerShell from the repository root with the Node dependencies installed. The native tests use Node for cross-version checks. The regular release app does not need Node.
+Run in PowerShell from the repository root. The regular build and native tests only need the Rust toolchain and the Windows C++ build tools.
 
 ```powershell
-npm.cmd run check
-Set-Location egui
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo build --locked --release
-.\tests\smoke.ps1 -Release
+.\egui\tests\smoke.ps1 -Release
 ```
 
 The preview script creates a unique directory, prints its location and keeps logs and app-only PNGs there. It checks the requested screen, saved fixture counts and the input file kept at the shredder prompt. If the project's FFmpeg executable exists, it also checks the playback event. WebView2 draws its own surface, so its pixels may be absent from the app's PNG.
 
-For additional coverage, run these commands from `egui`. The game checks open separate windows and access public sites. The voice test uses an installed Mumble server on localhost. The inventory check only reads installed drivers.
+For additional coverage, stay at the repository root. The game checks open separate windows and access public sites. The voice test uses an installed Mumble server on localhost. The inventory check only reads installed drivers.
 
 ```powershell
 cargo test --locked --test web_games -- --ignored --test-threads=1
-cargo test --locked --test chat -- --ignored
-.\tests\smoke.ps1 -Release -Online -ReadDrivers
+cargo test --locked --test chat -- --ignored the_real_mumble_server_starts_and_stops
+.\egui\tests\smoke.ps1 -Release -Online -ReadDrivers
 ```
+
+### Cross-version checks
+
+Run `.\tests\interop.ps1` in `egui` with Node.js, npm and a full Git checkout. It extracts only the compatibility modules and test drivers from the pinned pre-cleanup commit into a temporary folder. It installs the SSH test peer there with npm lifecycle scripts disabled. It runs seven previous-version checks and the local SSH/SFTP test, then removes the folder. These eight tests are marked ignored during a normal `cargo test`. Windows CI runs both suites.
+
+The 97 optimizer hardware cases, four INI examples and analyzer results are stored as fixed reference data in `tests/fixtures`. They run in the regular Rust suite.
 
 The desktop UI and backend are Rust. Friends joining from a browser still use the original embedded web client. Browser content uses WebView2. Media repair, phone mirroring, voice and public tunnels use their respective external programs.

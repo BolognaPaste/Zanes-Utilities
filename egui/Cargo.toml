@@ -48,33 +48,5 @@ url = "2.5"
 windows = { version = "0.62.2", default-features = false, features = ["Win32_System_Com_StructuredStorage", "Win32_System_Ole", "Win32_System_Variant", "Win32_System_UpdateAgent", "Win32_System_Restore", "Win32_System_Wmi", "Win32_System_Rpc"] }
 windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_WinTrust", "Win32_Security_Cryptography_Catalog", "Win32_Security_Cryptography_Sip", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_Com", "Win32_System_Threading", "Win32_System_Power", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
 
-[profile.release]
-opt-level = 2
-strip = true
-lto = "thin"
-
 [dev-dependencies]
 egui_kittest = { version = "0.37", default-features = false }
-
-# The vault's key derivation (scrypt with 256 MB of memory) and its AES-GCM take minutes unoptimised, so these
-# crates stay optimised in debug builds and tests.
-[profile.dev.package.scrypt]
-opt-level = 3
-[profile.dev.package.salsa20]
-opt-level = 3
-[profile.dev.package.pbkdf2]
-opt-level = 3
-[profile.dev.package.hmac]
-opt-level = 3
-[profile.dev.package.sha2]
-opt-level = 3
-[profile.dev.package.aes]
-opt-level = 3
-[profile.dev.package.aes-gcm]
-opt-level = 3
-[profile.dev.package.ghash]
-opt-level = 3
-[profile.dev.package.polyval]
-opt-level = 3
-[profile.dev.package.ctr]
-opt-level = 3

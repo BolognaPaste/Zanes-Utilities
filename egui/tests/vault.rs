@@ -446,7 +446,7 @@ fn progress_counts_up_to_the_total() {
 
 /// Runs the Electron app's vault code under Node. Needs `node` on the PATH, as the rest of the repo does.
 fn node(args: &[&std::ffi::OsStr], password: &str) -> serde_json::Value {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join("vault-interop.js");
+    let script = Path::new(&std::env::var_os("ZU_COMPAT_FIXTURES").expect("Run tests/interop.ps1")).join("vault-interop.js");
     let run = std::process::Command::new("node")
         .arg(script)
         .args(args)
@@ -458,6 +458,7 @@ fn node(args: &[&std::ffi::OsStr], password: &str) -> serde_json::Value {
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn the_electron_app_and_this_one_read_each_others_vaults() {
     let sandbox = Sandbox::new("interop");
     let big = noise(CHUNK as usize * 2 + 777, 21);

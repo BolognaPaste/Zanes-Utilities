@@ -37,7 +37,8 @@ $cases = [ordered]@{
     diagnostics='--page settings --section diagnostics'
     settings='--page settings --skin bridge --still'
 }
-$encoder = "$PSScriptRoot\..\..\node_modules\ffmpeg-static\ffmpeg.exe"
+$encoder = Join-Path (Split-Path -Parent $exe) 'ffmpeg.exe'
+if (!(Test-Path -LiteralPath $encoder)) { $encoder = "$PSScriptRoot\..\tools\ffmpeg.exe" }
 if (Test-Path -LiteralPath $encoder) {
     & $encoder -nostdin -loglevel error -f lavfi -i 'color=c=navy:s=320x240:r=12:d=6' -c:v libx264 -pix_fmt yuv420p "$media\sample.mp4"
     if ($LASTEXITCODE) { throw 'FFmpeg fixture generation failed' }

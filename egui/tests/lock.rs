@@ -203,7 +203,7 @@ fn a_damaged_password_file_means_no_lock() {
 // Both apps, one password file
 
 fn node(args: &[&std::ffi::OsStr], password: &str) -> serde_json::Value {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join("lock-interop.js");
+    let script = Path::new(&std::env::var_os("ZU_COMPAT_FIXTURES").expect("Run tests/interop.ps1")).join("lock-interop.js");
     let run = std::process::Command::new("node")
         .arg(script)
         .args(args)
@@ -215,6 +215,7 @@ fn node(args: &[&std::ffi::OsStr], password: &str) -> serde_json::Value {
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn the_electron_app_and_this_one_accept_each_others_password_files() {
     let sandbox = Sandbox::new("interop");
     let file = sandbox.file();

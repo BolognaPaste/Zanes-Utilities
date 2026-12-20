@@ -306,13 +306,14 @@ fn node(args: &[&std::ffi::OsStr]) -> Value {
 }
 
 fn node_command(args: &[&std::ffi::OsStr]) -> Command {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join("chat-interop.js");
+    let script = Path::new(&std::env::var_os("ZU_COMPAT_FIXTURES").expect("Run tests/interop.ps1")).join("chat-interop.js");
     let mut command = Command::new("node");
     command.arg(script).args(args);
     command
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn a_state_file_from_the_electron_app_reads_the_same_and_is_written_back_byte_for_byte() {
     let sandbox = Sandbox::new("interop-theirs");
     let theirs = sandbox.path("theirs.json");
@@ -342,6 +343,7 @@ fn a_state_file_from_the_electron_app_reads_the_same_and_is_written_back_byte_fo
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn a_state_file_from_this_app_reads_the_same_in_the_electron_app() {
     let sandbox = Sandbox::new("interop-ours");
     let ours = sandbox.path("ours.json");
@@ -489,7 +491,7 @@ fn chat_history_returns_the_channel_to_a_signed_in_user() {
 #[test]
 fn the_web_client_is_served_with_the_same_security_headers() {
     let run = start("srv-static");
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("assets/chat");
     for (path, file, kind) in [
         ("/", "chat-web.html", "text/html; charset=utf-8"),
         ("/chat-web.js", "chat-web.js", "text/javascript; charset=utf-8"),
@@ -498,7 +500,7 @@ fn the_web_client_is_served_with_the_same_security_headers() {
     ] {
         let r = get(run.port, path, None);
         assert_eq!(r.status, 200, "{path}");
-        assert_eq!(r.body, fs::read(root.join(file)).unwrap(), "{path} is the Electron app's file");
+        assert_eq!(r.body, fs::read(root.join(file)).unwrap(), "{path} is the embedded browser client file");
         assert_eq!(r.header("Content-Type"), Some(kind));
         assert_eq!(r.header("X-Frame-Options"), Some("DENY"));
         assert!(r.header("Content-Security-Policy").unwrap().starts_with("default-src 'none'; script-src 'self'"));
@@ -632,6 +634,7 @@ fn the_server_can_stop_and_start_again_on_the_same_port() {
 // Joining across the two apps
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn the_electron_app_can_join_a_server_run_by_this_app() {
     let run = start("cross-electron-joins");
     {
@@ -676,6 +679,7 @@ fn wait_for(events: &Receiver<Event>, what: impl Fn(&Event) -> bool) -> Event {
 }
 
 #[test]
+#[ignore = "run tests/interop.ps1 for the external 2.7.0 compatibility fixture"]
 fn this_app_can_join_a_server_run_by_the_electron_app() {
     let sandbox = Sandbox::new("cross-native-joins");
     let mut child = node_command(&["server".as_ref(), sandbox.path("node").as_os_str(), "letmein".as_ref()])

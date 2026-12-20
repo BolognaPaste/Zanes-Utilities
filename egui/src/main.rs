@@ -30,7 +30,7 @@ fn main() -> eframe::Result {
     if options.hd_preview() {
         viewport = viewport.with_inner_size([1920., 1080.]).with_decorations(false);
     }
-    if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../../build/icon.png")) {
+    if let Ok(icon) = eframe::icon_data::from_png_bytes(include_bytes!("../assets/icon.png")) {
         viewport = viewport.with_icon(icon);
     }
     let native = eframe::NativeOptions { viewport, ..Default::default() };
