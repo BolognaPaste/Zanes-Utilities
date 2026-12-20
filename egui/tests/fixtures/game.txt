@@ -1,0 +1,22 @@
+[12:00:00] Launching Voxel Miner 1.20 with 142 mods
+[12:00:01] Loading renderer: DirectX 12
+[12:00:02]    WARNING: mods conflict detected between sodium and optifine
+[12:00:03] Injected graphics-hook64.dll (OBS)
+[12:00:04] Loaded module EasyAntiCheat_x64.dll
+[12:00:05] nvoglv64.dll reported: shader program link ok
+[12:00:06] Failed to compile shader 'water.fsh': error X3004
+[12:00:07] Texture streaming pool over budget, failed to allocate 512 MB
+[12:00:08] java.lang.NullPointerException: Cannot invoke "Block.getState()"
+[12:00:09] Caused by: java.lang.StackOverflowError
+[12:00:10] Assertion failed: (index < size), file world.cpp, line 88
+[12:00:11] CRC mismatch in assets.pak, corrupted archive?
+[12:00:12] Could not load library "vcruntime140_1.dll": not found
+[12:00:13] Your driver is out of date, please update
+[12:00:14] Render thread timed out after 30s
+[12:00:15] Fatal error: EXCEPTION_ACCESS_VIOLATION (0xC0000005) at 0x00007FF6A01A2B3C
+[12:00:16] free(): invalid pointer
+[12:00:17] D3D device removed: DXGI_ERROR_DEVICE_REMOVED
+[12:00:18] amdvlk64.dll present
+[12:00:19] igdumdim64.dll present
+[12:00:20] Crash report written to crashes/2026-10-28.txt
+[12:00:21] error: shutting down

@@ -13,3 +13,5 @@ scrcpy/
 cloudflared/
 mumble/
 sbom.cdx.json
+# Rust build output of the native (egui) app
+egui/target/

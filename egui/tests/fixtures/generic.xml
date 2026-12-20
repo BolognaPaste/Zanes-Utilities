@@ -1,0 +1,21 @@
+<crashreport version="2" game="Voxel Miner">
+  <meta>
+    <build id="8812">release</build>
+    <when><![CDATA[2026-10-28 12:00:00]]></when>
+  </meta>
+  <error code="0xE06D7363">Unhandled exception 0xC0000094 in worker thread, also saw e0434352 and 0x887A0006 earlier</error>
+  <reason>java.lang.NoClassDefFoundError: net/minecraft/class_1234 (requires mod fabric-api)</reason>
+  <details>
+    <message>   failed to load   d3dcompiler_47.dll   </message>
+    <loadedModule>C:\Program Files\RivaTuner\RTSSHooks64.dll</loadedModule>
+    <loadedModule>C:\Windows\System32\atidxx64.dll</loadedModule>
+    <empty></empty>
+    <nested><deep><deeper attr="x">leaf value with out of memory inside</deeper></deep></nested>
+  </details>
+  <stacktrace>
+#0 ntdll.dll!NtWaitForSingleObject
+#1 VCRUNTIME140.dll!__CxxThrowException
+#2 voxelminer.exe!World::Tick(float) line 88
+#3 C:\mods\coolmod.dll!Hook::Run
+  </stacktrace>
+</crashreport>

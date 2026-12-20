@@ -1,0 +1,1599 @@
+{
+ "damaged.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Memory access violation",
+    "w": "The game touched memory it should not have (bad pointer or corrupt data).",
+    "x": "Verify files, disable mods and overlays, update drivers, test RAM if it recurs.",
+    "e": "line 5: <ErrorMessage>Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000008</ErrorMessage>"
+   },
+   {
+    "s": "H",
+    "t": "Heap corruption",
+    "w": "Memory was corrupted earlier and the allocator caught it.",
+    "x": "Disable mods, injectors and overlays; verify files; test RAM.",
+    "e": "line 6: <Code>0xC0000374 heap corruption detected</Code>"
+   },
+   {
+    "s": "M",
+    "t": "The XML file is damaged or cut off",
+    "w": "It could not be read as XML, which often means the game crashed while writing it. Only a text scan was possible.",
+    "x": "If a second copy of the crash report exists (for example in another crash folder), scan that one too.",
+    "e": "This page contains the following errors:error on line 8 at column 1: Premature end of data in tag CallStack line 7 Below is a rendering of the page up to the first error."
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "Damaged XML (text scan only)"
+   ],
+   [
+    "Lines read",
+    "8"
+   ]
+  ],
+  "key": [
+   "2: <FGenericCrashContext>",
+   "4: <CrashType>Crash</CrashType>",
+   "5: <ErrorMessage>Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x0000000000000008</ErrorMessage>"
+  ],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "data.bin": {
+  "err": "This is a binary file in a format this tool does not recognize.",
+  "findings": [],
+  "facts": [],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-dep-outside-modules.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Access violation",
+    "w": "The game read or wrote memory it was not allowed to touch (bad pointer, freed object, or corrupt data). The target address is near zero, which means a null pointer was used.",
+    "x": "Verify game files, disable mods and overlays, update GPU drivers. If it happens in several games, test your RAM.",
+    "e": "Tried to execute (DEP) address 0x1234"
+   }
+  ],
+  "facts": [
+   [
+    "Exception code",
+    "0xC0000005 (Access violation)"
+   ],
+   [
+    "Fault address",
+    "0x1234"
+   ],
+   [
+    "Faulting module",
+    "Not in any loaded module (jumped into invalid memory)"
+   ],
+   [
+    "Crash time (UTC)",
+    "Thu, 09 Oct 2025 08:53:20 GMT"
+   ],
+   [
+    "Windows",
+    "10.0 build 22631"
+   ],
+   [
+    "Architecture",
+    "x64"
+   ],
+   [
+    "Main module",
+    "StarRunner.exe"
+   ],
+   [
+    "Crashing thread ID",
+    "4242"
+   ]
+  ],
+  "key": [],
+  "mods": [
+   "0x7ff600000000  D:\\Games\\StarRunner\\StarRunner.exe",
+   "0x7ffb10000000  C:\\Windows\\System32\\ntdll.dll"
+  ],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-null-read-in-game.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Access violation",
+    "w": "The game read or wrote memory it was not allowed to touch (bad pointer, freed object, or corrupt data). The target address is near zero, which means a null pointer was used.",
+    "x": "Verify game files, disable mods and overlays, update GPU drivers. If it happens in several games, test your RAM.",
+    "e": "Tried to read address 0x18"
+   },
+   {
+    "s": "M",
+    "t": "Crash inside StarRunner.exe",
+    "w": "The fault happened in this module. If it is the game executable or one of its own DLLs, the bug is in the game or a mod; if it is a third-party DLL, that program is the suspect.",
+    "x": "Search the module name with the game name; update or remove the software that owns it.",
+    "e": "D:\\Games\\StarRunner\\StarRunner.exe"
+   },
+   {
+    "s": "L",
+    "t": "Overlay, hook or anti-cheat modules were loaded",
+    "w": "These are common crash contributors because they hook into the game process.",
+    "x": "Disable them one by one and retest.",
+    "e": "GameOverlayRenderer64.dll\nEasyAntiCheat_x64.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Exception code",
+    "0xC0000005 (Access violation)"
+   ],
+   [
+    "Fault address",
+    "0x7ff600123456"
+   ],
+   [
+    "Faulting module",
+    "StarRunner.exe +0x123456"
+   ],
+   [
+    "Crash time (UTC)",
+    "Thu, 09 Oct 2025 08:53:20 GMT"
+   ],
+   [
+    "Windows",
+    "10.0 build 22631"
+   ],
+   [
+    "Architecture",
+    "x64"
+   ],
+   [
+    "Main module",
+    "StarRunner.exe"
+   ],
+   [
+    "Crashing thread ID",
+    "4242"
+   ]
+  ],
+  "key": [],
+  "mods": [
+   "0x7ff600000000  D:\\Games\\StarRunner\\StarRunner.exe",
+   "0x7ffb10000000  C:\\Windows\\System32\\ntdll.dll",
+   "0x7ffb20000000  C:\\Program Files (x86)\\Steam\\GameOverlayRenderer64.dll",
+   "0x7ffb30000000  C:\\Games\\StarRunner\\EasyAntiCheat\\EasyAntiCheat_x64.dll"
+  ],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-runtime-stack-overflow.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Stack overflow",
+    "w": "Runaway recursion or a huge call chain used up the stack. Nearly always a game or mod bug.",
+    "x": "Remove or update recent mods; send the dump to the developer.",
+    "e": null
+   },
+   {
+    "s": "M",
+    "t": "Crash reported by a Windows or C++ runtime library",
+    "w": "The failure surfaced inside a system library, which usually means the game passed it bad data. The real culprit is further up the call stack, so the exception code matters more here.",
+    "x": "Rely on the exception finding above, and check the game log for the step before the crash.",
+    "e": "ntdll.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Exception code",
+    "0xC00000FD (Stack overflow)"
+   ],
+   [
+    "Fault address",
+    "0x7ffb10001234"
+   ],
+   [
+    "Faulting module",
+    "ntdll.dll +0x1234"
+   ],
+   [
+    "Crash time (UTC)",
+    "Thu, 09 Oct 2025 08:53:20 GMT"
+   ],
+   [
+    "Windows",
+    "10.0 build 22631"
+   ],
+   [
+    "Architecture",
+    "ARM64"
+   ],
+   [
+    "Main module",
+    "StarRunner.exe"
+   ],
+   [
+    "Crashing thread ID",
+    "4242"
+   ]
+  ],
+  "key": [],
+  "mods": [
+   "0x7ff600000000  D:\\Games\\StarRunner\\StarRunner.exe",
+   "0x7ffb10000000  C:\\Windows\\System32\\ntdll.dll"
+  ],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-truncated.dmp": {
+  "err": "This looks like a minidump but it is truncated or damaged, so it could not be fully read.",
+  "findings": [],
+  "facts": [],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-unknown-code-x86.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Unknown exception 0xDEADBEEF",
+    "w": "This exception code is not in the built-in list.",
+    "x": "Search the code (0xDEADBEEF) online with the game name, and check the game log beside the dump.",
+    "e": null
+   }
+  ],
+  "facts": [
+   [
+    "Exception code",
+    "0xDEADBEEF"
+   ],
+   [
+    "Fault address",
+    "0x401000"
+   ],
+   [
+    "Faulting module",
+    "Not in any loaded module (jumped into invalid memory)"
+   ],
+   [
+    "Windows",
+    "6.1 build 7601"
+   ],
+   [
+    "Architecture",
+    "x86"
+   ],
+   [
+    "Crashing thread ID",
+    "4242"
+   ]
+  ],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dump-write-in-nvidia.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Access violation",
+    "w": "The game read or wrote memory it was not allowed to touch (bad pointer, freed object, or corrupt data).",
+    "x": "Verify game files, disable mods and overlays, update GPU drivers. If it happens in several games, test your RAM.",
+    "e": "Tried to write address 0x7ffa12345678"
+   },
+   {
+    "s": "H",
+    "t": "Crash inside the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "nvwgf2umx.dll"
+   },
+   {
+    "s": "L",
+    "t": "Overlay, hook or anti-cheat modules were loaded",
+    "w": "These are common crash contributors because they hook into the game process.",
+    "x": "Disable them one by one and retest.",
+    "e": "GameOverlayRenderer64.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Exception code",
+    "0xC0000005 (Access violation)"
+   ],
+   [
+    "Fault address",
+    "0x7ffa00001000"
+   ],
+   [
+    "Faulting module",
+    "nvwgf2umx.dll +0x1000"
+   ],
+   [
+    "Crash time (UTC)",
+    "Thu, 09 Oct 2025 08:53:20 GMT"
+   ],
+   [
+    "Windows",
+    "10.0 build 22631"
+   ],
+   [
+    "Architecture",
+    "x64"
+   ],
+   [
+    "Main module",
+    "StarRunner.exe"
+   ],
+   [
+    "Crashing thread ID",
+    "4242"
+   ]
+  ],
+  "key": [],
+  "mods": [
+   "0x7ff600000000  D:\\Games\\StarRunner\\StarRunner.exe",
+   "0x7ffa00000000  C:\\Windows\\System32\\DriverStore\\nvwgf2umx.dll",
+   "0x7ffb20000000  C:\\Program Files (x86)\\Steam\\GameOverlayRenderer64.dll",
+   "0x7ffb20000000  C:\\Program Files (x86)\\Steam\\GameOverlayRenderer64.dll"
+  ],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "dxdiag.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "L",
+    "t": "Low system memory",
+    "w": "Less than 8 GB of RAM leaves little room for modern games.",
+    "x": "Close other apps, lower texture settings, and consider more RAM.",
+    "e": "6144MB RAM"
+   },
+   {
+    "s": "M",
+    "t": "Graphics driver is over 18 months old",
+    "w": "Older drivers miss fixes for newer games.",
+    "x": "Clean-install the latest driver from the maker's site.",
+    "e": "NVIDIA GeForce GTX 750 driver dated 3/14/2019"
+   },
+   {
+    "s": "M",
+    "t": "Very little video memory",
+    "w": "Under 2 GB of dedicated video memory forces games to swap textures through system memory.",
+    "x": "Lower texture quality and resolution.",
+    "e": "NVIDIA GeForce GTX 750: 1024 MB"
+   },
+   {
+    "s": "L",
+    "t": "Older graphics driver model",
+    "w": "Modern DirectX 12 games expect WDDM 2.x or newer.",
+    "x": "Update the graphics driver.",
+    "e": "WDDM 1.3"
+   },
+   {
+    "s": "H",
+    "t": "Windows is using a basic display adapter",
+    "w": "No real graphics driver is installed for this adapter, so games run badly or crash.",
+    "x": "Install the latest driver from NVIDIA, AMD or Intel.",
+    "e": "Microsoft Basic Display Adapter"
+   },
+   {
+    "s": "L",
+    "t": "Two graphics adapters in this PC",
+    "w": "Laptops and some desktops can run a game on the weaker integrated GPU by mistake.",
+    "x": "In Windows Settings > Graphics, set the game to use the high-performance GPU.",
+    "e": "NVIDIA GeForce GTX 750\nIntel(R) UHD Graphics 630"
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "DxDiag report"
+   ],
+   [
+    "Elements scanned",
+    "28"
+   ],
+   [
+    "Windows",
+    "Windows 11 Home 64-bit (10.0, Build 22631)"
+   ],
+   [
+    "CPU",
+    "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz (12 CPUs), ~2.9GHz"
+   ],
+   [
+    "Memory",
+    "6144MB RAM"
+   ],
+   [
+    "Page file",
+    "9120MB used, 3210MB available"
+   ],
+   [
+    "DirectX",
+    "DirectX 12"
+   ],
+   [
+    "Graphics card",
+    "NVIDIA GeForce GTX 750 (driver 27.21.14.5671, 3/14/2019), 1024 MB"
+   ],
+   [
+    "Graphics card",
+    "Intel(R) UHD Graphics 630 (driver 31.0.101.2125, 1/1/2099), 4096 MB"
+   ],
+   [
+    "Graphics card",
+    "Microsoft Basic Display Adapter"
+   ]
+  ],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [
+   "<DxDiag> (3)",
+   "<SystemInformation> (6)",
+   "<Time> 10/28/2026, 12:00:00",
+   "<OperatingSystem> Windows 11 Home 64-bit (10.0, Build 22631)",
+   "<Processor> Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz (12 CPUs), ~2.9GHz",
+   "<Memory> 6144MB RAM",
+   "<PageFile> 9120MB used, 3210MB available",
+   "<DirectXVersion> DirectX 12",
+   "<DxDiagNotes> (3)",
+   "<DisplayTab> No problems found.",
+   "<SoundTab> The file ks.sys is not digitally signed; the sound device is not working properly.",
+   "<InputTab> No problems found.",
+   "<DisplayDevices> (3)",
+   "<DisplayDevice> (5)",
+   "<CardName> NVIDIA GeForce GTX 750",
+   "<DedicatedMemory> 1024 MB",
+   "<DriverModel> WDDM 1.3",
+   "<DriverVersion> 27.21.14.5671",
+   "<DriverDate> 3/14/2019 00:00:00",
+   "<DisplayDevice> (5)",
+   "<CardName> Intel(R) UHD Graphics 630",
+   "<DedicatedMemory> 4096 MB",
+   "<DriverModel> WDDM 3.1",
+   "<DriverVersion> 31.0.101.2125",
+   "<DriverDate> 1/1/2099 00:00:00",
+   "<DisplayDevice> (2)",
+   "<CardName> Microsoft Basic Display Adapter",
+   "<DriverModel> WDDM 1.3"
+  ],
+  "treeTruncated": false
+ },
+ "empty.txt": {
+  "err": null,
+  "findings": [],
+  "facts": [
+   [
+    "Lines read",
+    "1"
+   ]
+  ],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "eventlog.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "L",
+    "t": "Hang or timeout before the crash",
+    "w": "The game froze or a task timed out shortly before closing.",
+    "x": "Look at what happened just before this line; check for drive, network or GPU stalls.",
+    "e": "event 0 (Application)"
+   },
+   {
+    "s": "H",
+    "t": "Blue screen (bug check)",
+    "w": "The system itself stopped. This is not a game crash.",
+    "x": "Open the minidump in WinDbg (!analyze -v) or check Reliability Monitor; update drivers.",
+    "e": "0x0000007e (0xffffffffc0000005, 0xfffff80212345678)"
+   },
+   {
+    "s": "M",
+    "t": "Windows ran low on memory",
+    "w": "Windows warned that memory was running out and closed programs.",
+    "x": "Close other apps, raise the page file, lower texture settings.",
+    "e": "Windows successfully diagnosed a low virtual memory condition."
+   },
+   {
+    "s": "M",
+    "t": "The game stopped responding",
+    "w": "Windows recorded a hang: the program stopped answering and was closed.",
+    "x": "Check drive, network and GPU stalls; lower graphics settings.",
+    "e": "OtherGame.exe"
+   },
+   {
+    "s": "H",
+    "t": "Kernel watchdog: a driver or device stopped responding",
+    "w": "Windows logged a LiveKernelEvent, usually a graphics driver timeout or a failing device.",
+    "x": "Clean-install the GPU driver, check temperatures, and update chipset and storage drivers.",
+    "e": "| 0 | LiveKernelEvent"
+   },
+   {
+    "s": "M",
+    "t": "Unhandled .NET exception",
+    "w": "A managed (.NET/Unity/Mono) exception went uncaught.",
+    "x": "Read the exception name in the evidence; update or remove mods.",
+    "e": "Application: Launcher.exe Framework Version: v4.0.30319 Description: The process was terminated due to an unhandled exception. Exception Info: System.NullReferenceException"
+   },
+   {
+    "s": "M",
+    "t": "Null reference in game, script or mod code",
+    "w": "Code used something that did not exist. Typical of mod or script bugs.",
+    "x": "Disable the most recently added mod, update mods to match the game version.",
+    "e": "event 1026 (.NET Runtime)"
+   },
+   {
+    "s": "H",
+    "t": "Drive or file system errors",
+    "w": "Windows logged disk problems. Games that cannot read their files crash with in-page or corrupt-data errors.",
+    "x": "Check the drive (SMART, chkdsk), reseat or replace cables, and reinstall the game on a healthy drive.",
+    "e": "disk event 153 at 2026-10-24T08:30:00.0000000Z"
+   },
+   {
+    "s": "H",
+    "t": "Hardware error reported by the CPU or bus",
+    "w": "WHEA logs corrected or fatal hardware errors, often from CPU overclocks, bad RAM or PCIe problems.",
+    "x": "Remove CPU and RAM overclocks (including XMP/EXPO as a test), update the BIOS, and run a memory test.",
+    "e": "2026-10-25T10:00:00.0000000Z event 19"
+   },
+   {
+    "s": "H",
+    "t": "The PC lost power or restarted unexpectedly",
+    "w": "Windows logged an unclean shutdown. This is a power, overheating or hardware problem, not a game bug.",
+    "x": "Check temperatures and the power supply, and look for a blue screen near that time.",
+    "e": "2026-10-26T20:15:00.0000000Z"
+   },
+   {
+    "s": "H",
+    "t": "Graphics driver stopped responding and recovered",
+    "w": "Windows reset the graphics driver after it timed out.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and the power supply.",
+    "e": "2026-10-28T11:59:40.5000000Z Display"
+   },
+   {
+    "s": "H",
+    "t": "GPU crash or driver reset",
+    "w": "The graphics card or driver stopped responding and was reset.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and PSU headroom.",
+    "e": "event 4101 (Display)"
+   },
+   {
+    "s": "H",
+    "t": "Access violation",
+    "w": "The game read or wrote memory it was not allowed to touch (bad pointer, freed object, or corrupt data).",
+    "x": "Verify game files, disable mods and overlays, update GPU drivers. If it happens in several games, test your RAM.",
+    "e": "Exception code c0000005"
+   },
+   {
+    "s": "H",
+    "t": "Crash inside the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "nvwgf2umx.dll"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "events/event/eventdata/data: C:\\Windows\\System32\\nvwgf2umx.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "Windows Event Log export"
+   ],
+   [
+    "Elements scanned",
+    "120"
+   ],
+   [
+    "Crashed program",
+    "StarRunner.exe"
+   ],
+   [
+    "Crash time",
+    "2026-10-28T12:00:05.1234567Z"
+   ],
+   [
+    "Exception code",
+    "c0000005"
+   ],
+   [
+    "Faulting module",
+    "C:\\Windows\\System32\\nvwgf2umx.dll +0x00000000001a2b3c"
+   ],
+   [
+    "Events in file",
+    "13"
+   ],
+   [
+    "First event",
+    "2026-10-18T06:00:00.0000000Z"
+   ],
+   [
+    "Last event",
+    "2026-10-28T12:00:05.1234567Z"
+   ]
+  ],
+  "key": [
+   "events/event/renderinginfo/message: The computer has rebooted from a bugcheck.",
+   "events/event/renderinginfo/message: watchdog fired: renderer not responding"
+  ],
+  "mods": [],
+  "stack": [],
+  "timeline": [
+   [
+    "2026-10-19 06:00:00",
+    "Microsoft-Windows-WER-SystemErrorReporti…",
+    "1001",
+    "Error",
+    "0x0000007e (0xffffffffc0000005, 0xfffff80212345678)"
+   ],
+   [
+    "2026-10-20 21:00:00",
+    "Microsoft-Windows-Resource-Exhaustion-De…",
+    "2004",
+    "Warning",
+    "Windows successfully diagnosed a low virtual memory condition."
+   ],
+   [
+    "2026-10-21 22:10:00",
+    "Application Hang",
+    "1002",
+    "Error",
+    "OtherGame.exe | 2.0.0.0"
+   ],
+   [
+    "2026-10-23 18:00:00",
+    ".NET Runtime",
+    "1026",
+    "Error",
+    "Application: Launcher.exe Framework Version: v4.0.30319 Description: The process was terminated due to an unha…"
+   ],
+   [
+    "2026-10-24 08:30:00",
+    "disk",
+    "153",
+    "Warning",
+    "\\Device\\Harddisk1\\DR1"
+   ],
+   [
+    "2026-10-25 10:00:00",
+    "Microsoft-Windows-WHEA-Logger",
+    "19",
+    "Warning",
+    "Corrected Machine Check"
+   ],
+   [
+    "2026-10-26 20:15:00",
+    "Microsoft-Windows-Kernel-Power",
+    "41",
+    "Critical",
+    "0"
+   ],
+   [
+    "2026-10-28 11:59:10 •",
+    "Service Control Manager",
+    "7036",
+    "Info",
+    "Steam Client Service | running"
+   ],
+   [
+    "2026-10-28 11:59:40 •",
+    "Display",
+    "4101",
+    "Warning",
+    "nvlddmkm"
+   ],
+   [
+    "2026-10-28 12:00:05",
+    "Application Error",
+    "1000",
+    "Error",
+    "StarRunner.exe | 1.4.0.0 | 66f00000 | C:\\Windows\\System32\\nvwgf2umx.dll | 32.0.15.6094 | 66e00000 | c0000005 |…"
+   ]
+  ],
+  "tree": [
+   "<Events> (13)",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Microsoft-Windows-Kernel-General\">",
+   "<EventID> 16",
+   "<Level> 4",
+   "<TimeCreated SystemTime=\"2026-10-27T09:00:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> registry hive compacted",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Application Error\">",
+   "<EventID Qualifiers=\"0\"> 1000",
+   "<Level> 2",
+   "<TimeCreated SystemTime=\"2026-10-28T12:00:05.1234567Z\">",
+   "<EventData> (9)",
+   "<Data> StarRunner.exe",
+   "<Data> 1.4.0.0",
+   "<Data> 66f00000",
+   "<Data> C:\\Windows\\System32\\nvwgf2umx.dll",
+   "<Data> 32.0.15.6094",
+   "<Data> 66e00000",
+   "<Data> c0000005",
+   "<Data> 0x00000000001a2b3c",
+   "<Data> 1f4c",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Display\">",
+   "<EventID> 4101",
+   "<Level> 3",
+   "<TimeCreated SystemTime=\"2026-10-28T11:59:40.5000000Z\">",
+   "<EventData> (1)",
+   "<Data> nvlddmkm",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Service Control Manager\">",
+   "<EventID> 7036",
+   "<Level> 4",
+   "<TimeCreated SystemTime=\"2026-10-28T11:59:10.0000000Z\">",
+   "<EventData> (2)",
+   "<Data> Steam Client Service",
+   "<Data> running",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Microsoft-Windows-Kernel-Power\">",
+   "<EventID> 41",
+   "<Level> 1",
+   "<TimeCreated SystemTime=\"2026-10-26T20:15:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data Name=\"BugcheckCode\"> 0",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Microsoft-Windows-WHEA-Logger\">",
+   "<EventID> 19",
+   "<Level> 3",
+   "<TimeCreated SystemTime=\"2026-10-25T10:00:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> Corrected Machine Check",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"disk\">",
+   "<EventID> 153",
+   "<Level> 3",
+   "<TimeCreated SystemTime=\"2026-10-24T08:30:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> \\Device\\Harddisk1\\DR1",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\".NET Runtime\">",
+   "<EventID> 1026",
+   "<Level> 2",
+   "<TimeCreated SystemTime=\"2026-10-23T18:00:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> Application: Launcher.exe Framework Version: v4.0.30319 Description: The process was terminated due to an unhandled exception. Exception Info: System.NullRefere…",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Windows Error Reporting\">",
+   "<EventID> 1001",
+   "<Level> 4",
+   "<TimeCreated SystemTime=\"2026-10-22T07:00:00.0000000Z\">",
+   "<EventData> (4)",
+   "<Data>",
+   "<Data> 0",
+   "<Data> LiveKernelEvent",
+   "<Data> Not available",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Application Hang\">",
+   "<EventID> 1002",
+   "<Level> 2",
+   "<TimeCreated SystemTime=\"2026-10-21T22:10:00.0000000Z\">",
+   "<EventData> (2)",
+   "<Data> OtherGame.exe",
+   "<Data> 2.0.0.0",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Microsoft-Windows-Resource-Exhaustion-Detector\">",
+   "<EventID> 2004",
+   "<Level> 3",
+   "<TimeCreated SystemTime=\"2026-10-20T21:00:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> Windows successfully diagnosed a low virtual memory condition.",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (3)",
+   "<System> (4)",
+   "<Provider Name=\"Microsoft-Windows-WER-SystemErrorReporting\">",
+   "<EventID> 1001",
+   "<Level> 2",
+   "<TimeCreated SystemTime=\"2026-10-19T06:00:00.0000000Z\">",
+   "<EventData> (1)",
+   "<Data> 0x0000007e (0xffffffffc0000005, 0xfffff80212345678)",
+   "<RenderingInfo> (1)",
+   "<Message> The computer has rebooted from a bugcheck.",
+   "<Event xmlns=\"http://schemas.microsoft.com/win/2004/08/events/event\"> (2)",
+   "<System> (4)",
+   "<Provider Name=\"Application\">",
+   "<EventID> 0",
+   "<Level> 0",
+   "<TimeCreated SystemTime=\"2026-10-18T06:00:00.0000000Z\">",
+   "<RenderingInfo> (1)",
+   "<Message> watchdog fired: renderer not responding"
+  ],
+  "treeTruncated": false
+ },
+ "game.txt": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Out of memory",
+    "w": "The game or GPU ran out of memory.",
+    "x": "Close other apps, raise the page file, lower texture quality and resolution, remove memory-heavy mods.",
+    "e": "line 8: [12:00:07] Texture streaming pool over budget, failed to allocate 512 MB"
+   },
+   {
+    "s": "H",
+    "t": "GPU crash or driver reset",
+    "w": "The graphics card or driver stopped responding and was reset.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and PSU headroom.",
+    "e": "line 18: [12:00:17] D3D device removed: DXGI_ERROR_DEVICE_REMOVED"
+   },
+   {
+    "s": "H",
+    "t": "Memory access violation",
+    "w": "The game touched memory it should not have (bad pointer or corrupt data).",
+    "x": "Verify files, disable mods and overlays, update drivers, test RAM if it recurs.",
+    "e": "line 16: [12:00:15] Fatal error: EXCEPTION_ACCESS_VIOLATION (0xC0000005) at 0x00007FF6A01A2B3C"
+   },
+   {
+    "s": "H",
+    "t": "Stack overflow",
+    "w": "Runaway recursion exhausted the stack, usually a game or mod bug.",
+    "x": "Remove or update recent mods; report it to the developer.",
+    "e": "line 10: [12:00:09] Caused by: java.lang.StackOverflowError"
+   },
+   {
+    "s": "H",
+    "t": "Heap corruption",
+    "w": "Memory was corrupted earlier and the allocator caught it.",
+    "x": "Disable mods, injectors and overlays; verify files; test RAM.",
+    "e": "line 17: [12:00:16] free(): invalid pointer"
+   },
+   {
+    "s": "M",
+    "t": "Null reference in game, script or mod code",
+    "w": "Code used something that did not exist. Typical of mod or script bugs.",
+    "x": "Disable the most recently added mod, update mods to match the game version.",
+    "e": "line 9: [12:00:08] java.lang.NullPointerException: Cannot invoke \"Block.getState()\""
+   },
+   {
+    "s": "M",
+    "t": "Mod conflict or mismatched mod versions",
+    "w": "A mod depends on something missing or clashes with another mod or the game version.",
+    "x": "Update all mods and loaders together; remove mods one at a time (or halve the list) to find the culprit.",
+    "e": "line 3: [12:00:02]    WARNING: mods conflict detected between sodium and optifine"
+   },
+   {
+    "s": "M",
+    "t": "Missing or broken DLL / runtime",
+    "w": "A required library could not be loaded.",
+    "x": "Install the latest Visual C++ Redistributables (x86 and x64) and DirectX runtime; verify game files.",
+    "e": "line 13: [12:00:12] Could not load library \"vcruntime140_1.dll\": not found"
+   },
+   {
+    "s": "M",
+    "t": "Assertion failure",
+    "w": "A sanity check inside the game failed.",
+    "x": "Verify files, disable mods, report it to the developer with the log.",
+    "e": "line 11: [12:00:10] Assertion failed: (index < size), file world.cpp, line 88"
+   },
+   {
+    "s": "M",
+    "t": "Corrupt or unreadable game files",
+    "w": "The game could not read some of its data, from a bad install or a failing or full drive.",
+    "x": "Verify or reinstall the game, check drive health and free space.",
+    "e": "line 12: [12:00:11] CRC mismatch in assets.pak, corrupted archive?"
+   },
+   {
+    "s": "M",
+    "t": "Unsupported or outdated graphics hardware/driver",
+    "w": "The game reported that your GPU or graphics API does not meet a requirement.",
+    "x": "Update the GPU driver and check the game's system requirements.",
+    "e": "line 14: [12:00:13] Your driver is out of date, please update"
+   },
+   {
+    "s": "L",
+    "t": "Shader compilation error",
+    "w": "A graphics shader failed to build, often a driver issue or a stale shader cache.",
+    "x": "Delete the game's shader cache and update the GPU driver.",
+    "e": "line 7: [12:00:06] Failed to compile shader 'water.fsh': error X3004"
+   },
+   {
+    "s": "L",
+    "t": "Hang or timeout before the crash",
+    "w": "The game froze or a task timed out shortly before closing.",
+    "x": "Look at what happened just before this line; check for drive, network or GPU stalls.",
+    "e": "line 15: [12:00:14] Render thread timed out after 30s"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "line 6: [12:00:05] nvoglv64.dll reported: shader program link ok"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the AMD graphics driver",
+    "w": "The faulting code is in the AMD driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver, remove GPU overclocks and undervolts, check temperatures.",
+    "e": "line 19: [12:00:18] amdvlk64.dll present"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the Intel graphics driver",
+    "w": "The faulting code is in the Intel integrated-graphics driver.",
+    "x": "Update the Intel graphics driver; if you have a dedicated GPU, make sure the game uses it.",
+    "e": "line 20: [12:00:19] igdumdim64.dll present"
+   },
+   {
+    "s": "L",
+    "t": "Overlay or injected hook module",
+    "w": "A capture/overlay/injector DLL is loaded in the game process. These hook into rendering and commonly cause crashes.",
+    "x": "Turn off Steam/Discord/GeForce overlays, Afterburner/RTSS, ReShade and similar tools, then test again.",
+    "e": "line 4: [12:00:03] Injected graphics-hook64.dll (OBS)"
+   },
+   {
+    "s": "L",
+    "t": "Anti-cheat module involved",
+    "w": "An anti-cheat module is loaded. Conflicts with security software, drivers or injected tools can crash it.",
+    "x": "Repair the anti-cheat from the game launcher, close overlay and monitoring tools, add exclusions in your antivirus.",
+    "e": "line 5: [12:00:04] Loaded module EasyAntiCheat_x64.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Lines read",
+    "23"
+   ]
+  ],
+  "key": [
+   "7: [12:00:06] Failed to compile shader 'water.fsh': error X3004",
+   "9: [12:00:08] java.lang.NullPointerException: Cannot invoke \"Block.getState()\"",
+   "10: [12:00:09] Caused by: java.lang.StackOverflowError",
+   "16: [12:00:15] Fatal error: EXCEPTION_ACCESS_VIOLATION (0xC0000005) at 0x00007FF6A01A2B3C",
+   "18: [12:00:17] D3D device removed: DXGI_ERROR_DEVICE_REMOVED",
+   "21: [12:00:20] Crash report written to crashes/2026-10-28.txt",
+   "22: [12:00:21] error: shutting down"
+  ],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "generic.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Divide by zero",
+    "w": "A bug in game or mod code divided a number by zero.",
+    "x": "Update the game and mods, or disable recently added mods.",
+    "e": "found in the file: 0xC0000094"
+   },
+   {
+    "s": "H",
+    "t": "Unhandled .NET exception",
+    "w": "A managed (.NET/Unity/Mono) exception went uncaught.",
+    "x": "Check the game or mod log for the exception name; update or remove mods.",
+    "e": "found in the file: e0434352"
+   },
+   {
+    "s": "H",
+    "t": "GPU device hung",
+    "w": "The GPU stopped responding and Windows reset it.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures.",
+    "e": "found in the file: 0x887A0006"
+   },
+   {
+    "s": "H",
+    "t": "Out of memory",
+    "w": "The game or GPU ran out of memory.",
+    "x": "Close other apps, raise the page file, lower texture quality and resolution, remove memory-heavy mods.",
+    "e": "crashreport/details/nested/deep/deeper: leaf value with out of memory inside"
+   },
+   {
+    "s": "M",
+    "t": "Mod conflict or mismatched mod versions",
+    "w": "A mod depends on something missing or clashes with another mod or the game version.",
+    "x": "Update all mods and loaders together; remove mods one at a time (or halve the list) to find the culprit.",
+    "e": "crashreport/reason: java.lang.NoClassDefFoundError: net/minecraft/class_1234 (requires mod fabric-api)"
+   },
+   {
+    "s": "M",
+    "t": "Missing or broken DLL / runtime",
+    "w": "A required library could not be loaded.",
+    "x": "Install the latest Visual C++ Redistributables (x86 and x64) and DirectX runtime; verify game files.",
+    "e": "crashreport/details/message: failed to load d3dcompiler_47.dll"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the AMD graphics driver",
+    "w": "The faulting code is in the AMD driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver, remove GPU overclocks and undervolts, check temperatures.",
+    "e": "crashreport/details/loadedmodule: C:\\Windows\\System32\\atidxx64.dll"
+   },
+   {
+    "s": "L",
+    "t": "Overlay or injected hook module",
+    "w": "A capture/overlay/injector DLL is loaded in the game process. These hook into rendering and commonly cause crashes.",
+    "x": "Turn off Steam/Discord/GeForce overlays, Afterburner/RTSS, ReShade and similar tools, then test again.",
+    "e": "crashreport/details/loadedmodule: C:\\Program Files\\RivaTuner\\RTSSHooks64.dll"
+   },
+   {
+    "s": "M",
+    "t": "The call stack starts in voxelminer.exe",
+    "w": "The first frame outside Windows and the C++ runtime is in this module, so it is where the failing call came from.",
+    "x": "If it is the game's own module, report the stack to the developer; if it is a mod or third-party DLL, update or remove it.",
+    "e": "ntdll.dll NtWaitForSingleObject\nVCRUNTIME140.dll __CxxThrowException\nvoxelminer.exe World::Tick(float) line 88"
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "Generic XML"
+   ],
+   [
+    "Elements scanned",
+    "15"
+   ],
+   [
+    "Call stack frames",
+    "4"
+   ]
+  ],
+  "key": [
+   "crashreport/error: Unhandled exception 0xC0000094 in worker thread, also saw e0434352 and 0x887A0006 earlier",
+   "crashreport/reason: java.lang.NoClassDefFoundError: net/minecraft/class_1234 (requires mod fabric-api)",
+   "crashreport/details/message: failed to load d3dcompiler_47.dll"
+  ],
+  "mods": [],
+  "stack": [
+   [
+    "0",
+    "ntdll.dll",
+    "NtWaitForSingleObject",
+    "Windows / runtime"
+   ],
+   [
+    "1",
+    "VCRUNTIME140.dll",
+    "__CxxThrowException",
+    "Windows / runtime"
+   ],
+   [
+    "2",
+    "voxelminer.exe",
+    "World::Tick(float) line 88",
+    "Game or other"
+   ],
+   [
+    "3",
+    "coolmod.dll",
+    "Hook::Run",
+    "Game or other"
+   ]
+  ],
+  "timeline": [],
+  "tree": [
+   "<crashreport version=\"2\" game=\"Voxel Miner\"> (5)",
+   "<meta> (2)",
+   "<build id=\"8812\"> release",
+   "<when> 2026-10-28 12:00:00",
+   "<error code=\"0xE06D7363\"> Unhandled exception 0xC0000094 in worker thread, also saw e0434352 and 0x887A0006 earlier",
+   "<reason> java.lang.NoClassDefFoundError: net/minecraft/class_1234 (requires mod fabric-api)",
+   "<details> (5)",
+   "<message> failed to load d3dcompiler_47.dll",
+   "<loadedModule> C:\\Program Files\\RivaTuner\\RTSSHooks64.dll",
+   "<loadedModule> C:\\Windows\\System32\\atidxx64.dll",
+   "<empty>",
+   "<nested> (1)",
+   "<deep> (1)",
+   "<deeper attr=\"x\"> leaf value with out of memory inside",
+   "<stacktrace> #0 ntdll.dll!NtWaitForSingleObject #1 VCRUNTIME140.dll!__CxxThrowException #2 voxelminer.exe!World::Tick(float) line 88 #3 C:\\mods\\coolmod.dll!Hook::Run"
+  ],
+  "treeTruncated": false
+ },
+ "kernel.dmp": {
+  "err": null,
+  "findings": [
+   {
+    "s": "M",
+    "t": "Windows kernel (blue screen) dump",
+    "w": "This is a system-level dump, not a game crash dump. It needs WinDbg to read.",
+    "x": "Open it in WinDbg and run !analyze -v, or use the Windows Reliability Monitor for a summary.",
+    "e": null
+   }
+  ],
+  "facts": [],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ },
+ "ue-crash.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "GPU crash reported by the engine",
+    "w": "The engine recorded this as a graphics card or driver crash, not a game logic bug.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and power supply.",
+    "e": "CrashType: GPUCrash"
+   },
+   {
+    "s": "H",
+    "t": "Out of memory",
+    "w": "The engine flagged this crash as a failed memory allocation.",
+    "x": "Close other apps, raise the page file, lower texture quality and resolution.",
+    "e": "Allocation size: 268435456 bytes"
+   },
+   {
+    "s": "M",
+    "t": "Memory was nearly used up",
+    "w": "Less than 8% of physical RAM was free when the game crashed.",
+    "x": "Close other apps, raise the page file, lower texture settings.",
+    "e": "Free 5% of RAM"
+   },
+   {
+    "s": "M",
+    "t": "Crashed within a minute of starting",
+    "w": "Crashes this early usually come from loading, shaders, drivers or a mod, not from play.",
+    "x": "Verify files, delete the shader cache, update the GPU driver, disable mods.",
+    "e": "42 seconds after launch"
+   },
+   {
+    "s": "L",
+    "t": "Anti-cheat was active",
+    "w": "Anti-cheat hooks into the game and can clash with overlays, drivers and security tools.",
+    "x": "Repair the anti-cheat from the launcher and close overlay and monitoring tools.",
+    "e": "Misc.AnticheatEnabled: true"
+   },
+   {
+    "s": "L",
+    "t": "Overlay or injected hook module",
+    "w": "A capture, overlay or injector module is listed in the crash report.",
+    "x": "Turn the overlay or capture tool off and retest.",
+    "e": "{\"Version\":1,\"FriendlyName\":\"ReShade Bridge\",\"Module\":\"reshade64.dll\"}"
+   },
+   {
+    "s": "H",
+    "t": "GPU crash or driver reset",
+    "w": "The graphics card or driver stopped responding and was reset.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and PSU headroom.",
+    "e": "fgenericcrashcontext/runtimeproperties/errormessage: GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding"
+   },
+   {
+    "s": "L",
+    "t": "Hang or timeout before the crash",
+    "w": "The game froze or a task timed out shortly before closing.",
+    "x": "Look at what happened just before this line; check for drive, network or GPU stalls.",
+    "e": "fgenericcrashcontext/runtimeproperties/errormessage: GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "fgenericcrashcontext/runtimeproperties/callstack: ntdll!RtlUserThreadStart KERNELBASE!RaiseException nvwgf2umx!NvAPI_Thunk StarRunner-Win64-Shipping!FD3D12DynamicRHI::Tick [D:\\build\\D3D12RHI.cpp:1204] StarRunne…"
+   },
+   {
+    "s": "H",
+    "t": "Call stack top is in the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "nvwgf2umx NvAPI_Thunk"
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "Unreal Engine crash context"
+   ],
+   [
+    "Elements scanned",
+    "27"
+   ],
+   [
+    "Game",
+    "UE-StarRunner"
+   ],
+   [
+    "Build",
+    "Shipping"
+   ],
+   [
+    "Engine version",
+    "5.4.4-35576357+++UE5+Release-5.4"
+   ],
+   [
+    "Crash type",
+    "GPUCrash"
+   ],
+   [
+    "Platform",
+    "Win64 [Windows 11 (23H2) [10.0.22631.4317] 64b]"
+   ],
+   [
+    "CPU",
+    "Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz"
+   ],
+   [
+    "GPU",
+    "NVIDIA GeForce RTX 3060"
+   ],
+   [
+    "Seconds since start",
+    "42"
+   ],
+   [
+    "Error message",
+    "GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding"
+   ],
+   [
+    "Command line",
+    "-dx12 -fullscreen"
+   ],
+   [
+    "Call stack frames",
+    "6"
+   ]
+  ],
+  "key": [
+   "fgenericcrashcontext/runtimeproperties/errormessage: GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding"
+  ],
+  "mods": [],
+  "stack": [
+   [
+    "0",
+    "ntdll",
+    "RtlUserThreadStart",
+    "Windows / runtime"
+   ],
+   [
+    "1",
+    "KERNELBASE",
+    "RaiseException",
+    "Windows / runtime"
+   ],
+   [
+    "2",
+    "nvwgf2umx",
+    "NvAPI_Thunk",
+    "Graphics driver"
+   ],
+   [
+    "3",
+    "StarRunner-Win64-Shipping",
+    "FD3D12DynamicRHI::Tick [D:\\build\\D3D12RHI.cpp:1204]",
+    "Game or other"
+   ],
+   [
+    "4",
+    "StarRunner-Win64-Shipping",
+    "+0x1a2b3c",
+    "Game or other"
+   ],
+   [
+    "5",
+    "StarRunner-Win64-Shipping",
+    "+0x1a2b3c",
+    "Game or other"
+   ]
+  ],
+  "timeline": [],
+  "tree": [
+   "<FGenericCrashContext> (2)",
+   "<RuntimeProperties> (21)",
+   "<CrashVersion> 3",
+   "<CrashGUID> UECC-Windows-4B1F0C2A4E7D9A3355AA10B2C3D4E5F6_0000",
+   "<IsEnsure> false",
+   "<CrashType> GPUCrash",
+   "<ErrorMessage> GPU Crash dump Triggered: DXGI_ERROR_DEVICE_HUNG, the display driver stopped responding",
+   "<SecondsSinceStart> 42",
+   "<GameName> UE-StarRunner",
+   "<ExecutableName> StarRunner-Win64-Shipping",
+   "<BuildConfiguration> Shipping",
+   "<PlatformFullName> Win64 [Windows 11 (23H2) [10.0.22631.4317] 64b]",
+   "<EngineVersion> 5.4.4-35576357+++UE5+Release-5.4",
+   "<CommandLine> -dx12 -fullscreen",
+   "<Misc.CPUBrand> Intel(R) Core(TM) i5-10400F CPU @ 2.90GHz",
+   "<Misc.PrimaryGPUBrand> NVIDIA GeForce RTX 3060",
+   "<Misc.AnticheatEnabled> True",
+   "<MemoryStats.TotalPhysical> 17095237632",
+   "<MemoryStats.AvailablePhysical> 812345678",
+   "<MemoryStats.bIsOOM> true",
+   "<MemoryStats.OOMAllocationSize> 268435456",
+   "<CallStack> ntdll!RtlUserThreadStart KERNELBASE!RaiseException nvwgf2umx!NvAPI_Thunk StarRunner-Win64-Shipping!FD3D12DynamicRHI::Tick [D:\\build\\D3D12RHI.cpp:1204] StarRunne…",
+   "<PCallStack> StarRunner-Win64-Shipping 0x00007ff6a0000000 + 1a2b3c",
+   "<EnabledPlugins> (3)",
+   "<Plugin> {\"Version\":1,\"FriendlyName\":\"ReShade Bridge\",\"Module\":\"reshade64.dll\"}",
+   "<Plugin> {\"Version\":1,\"FriendlyName\":\"Niagara\"}",
+   "<Plugin> {\"Version\":1,\"FriendlyName\":\"ReShade Bridge\",\"Module\":\"reshade64.dll\"}"
+  ],
+  "treeTruncated": false
+ },
+ "wer.xml": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Stack overflow",
+    "w": "Runaway recursion or a huge call chain used up the stack. Nearly always a game or mod bug.",
+    "x": "Remove or update recent mods; send the dump to the developer.",
+    "e": "Exception code c00000fd"
+   },
+   {
+    "s": "M",
+    "t": "The fault is in the game itself",
+    "w": "The crash happened inside the game's own code, so a game bug, a mod, or corrupt game data is the likely cause.",
+    "x": "Verify game files, disable mods, update the game, and report it with this file.",
+    "e": "starrunner.exe"
+   }
+  ],
+  "facts": [
+   [
+    "Format",
+    "Windows Error Reporting metadata"
+   ],
+   [
+    "Elements scanned",
+    "17"
+   ],
+   [
+    "Report type",
+    "APPCRASH"
+   ],
+   [
+    "Windows",
+    "10.0"
+   ],
+   [
+    "Build",
+    "22631"
+   ],
+   [
+    "Product",
+    "(0x30): Windows 11 Home"
+   ],
+   [
+    "Crashed program",
+    "StarRunner.exe"
+   ],
+   [
+    "Exception code",
+    "c00000fd"
+   ],
+   [
+    "Faulting module",
+    "starrunner.exe +0x00000000000a1b2c"
+   ]
+  ],
+  "key": [],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [
+   "<WERReportMetadata> (3)",
+   "<OSVersionInformation> (3)",
+   "<WindowsNTVersion> 10.0",
+   "<Build> 22631",
+   "<Product> (0x30): Windows 11 Home",
+   "<ProblemSignatures> (9)",
+   "<EventType> APPCRASH",
+   "<Parameter0> StarRunner.exe",
+   "<Parameter1> 1.4.0.0",
+   "<Parameter2> 66f00000",
+   "<Parameter3> starrunner.exe",
+   "<Parameter4> 1.4.0.0",
+   "<Parameter5> 66f00000",
+   "<Parameter6> c00000fd",
+   "<Parameter7> 00000000000a1b2c",
+   "<DynamicSignatures> (1)",
+   "<Parameter1> 10.0.22631.2.0.0.768.101"
+  ],
+  "treeTruncated": false
+ },
+ "wide.txt": {
+  "err": null,
+  "findings": [
+   {
+    "s": "H",
+    "t": "Out of memory",
+    "w": "The game or GPU ran out of memory.",
+    "x": "Close other apps, raise the page file, lower texture quality and resolution, remove memory-heavy mods.",
+    "e": "line 8: [12:00:07] Texture streaming pool over budget, failed to allocate 512 MB"
+   },
+   {
+    "s": "H",
+    "t": "GPU crash or driver reset",
+    "w": "The graphics card or driver stopped responding and was reset.",
+    "x": "Clean-install the GPU driver, lower overclocks, check temperatures and PSU headroom.",
+    "e": "line 18: [12:00:17] D3D device removed: DXGI_ERROR_DEVICE_REMOVED"
+   },
+   {
+    "s": "H",
+    "t": "Memory access violation",
+    "w": "The game touched memory it should not have (bad pointer or corrupt data).",
+    "x": "Verify files, disable mods and overlays, update drivers, test RAM if it recurs.",
+    "e": "line 16: [12:00:15] Fatal error: EXCEPTION_ACCESS_VIOLATION (0xC0000005) at 0x00007FF6A01A2B3C"
+   },
+   {
+    "s": "H",
+    "t": "Stack overflow",
+    "w": "Runaway recursion exhausted the stack, usually a game or mod bug.",
+    "x": "Remove or update recent mods; report it to the developer.",
+    "e": "line 10: [12:00:09] Caused by: java.lang.StackOverflowError"
+   },
+   {
+    "s": "H",
+    "t": "Heap corruption",
+    "w": "Memory was corrupted earlier and the allocator caught it.",
+    "x": "Disable mods, injectors and overlays; verify files; test RAM.",
+    "e": "line 17: [12:00:16] free(): invalid pointer"
+   },
+   {
+    "s": "M",
+    "t": "Null reference in game, script or mod code",
+    "w": "Code used something that did not exist. Typical of mod or script bugs.",
+    "x": "Disable the most recently added mod, update mods to match the game version.",
+    "e": "line 9: [12:00:08] java.lang.NullPointerException: Cannot invoke \"Block.getState()\""
+   },
+   {
+    "s": "M",
+    "t": "Mod conflict or mismatched mod versions",
+    "w": "A mod depends on something missing or clashes with another mod or the game version.",
+    "x": "Update all mods and loaders together; remove mods one at a time (or halve the list) to find the culprit.",
+    "e": "line 3: [12:00:02]    WARNING: mods conflict detected between sodium and optifine"
+   },
+   {
+    "s": "M",
+    "t": "Missing or broken DLL / runtime",
+    "w": "A required library could not be loaded.",
+    "x": "Install the latest Visual C++ Redistributables (x86 and x64) and DirectX runtime; verify game files.",
+    "e": "line 13: [12:00:12] Could not load library \"vcruntime140_1.dll\": not found"
+   },
+   {
+    "s": "M",
+    "t": "Assertion failure",
+    "w": "A sanity check inside the game failed.",
+    "x": "Verify files, disable mods, report it to the developer with the log.",
+    "e": "line 11: [12:00:10] Assertion failed: (index < size), file world.cpp, line 88"
+   },
+   {
+    "s": "M",
+    "t": "Corrupt or unreadable game files",
+    "w": "The game could not read some of its data, from a bad install or a failing or full drive.",
+    "x": "Verify or reinstall the game, check drive health and free space.",
+    "e": "line 12: [12:00:11] CRC mismatch in assets.pak, corrupted archive?"
+   },
+   {
+    "s": "M",
+    "t": "Unsupported or outdated graphics hardware/driver",
+    "w": "The game reported that your GPU or graphics API does not meet a requirement.",
+    "x": "Update the GPU driver and check the game's system requirements.",
+    "e": "line 14: [12:00:13] Your driver is out of date, please update"
+   },
+   {
+    "s": "L",
+    "t": "Shader compilation error",
+    "w": "A graphics shader failed to build, often a driver issue or a stale shader cache.",
+    "x": "Delete the game's shader cache and update the GPU driver.",
+    "e": "line 7: [12:00:06] Failed to compile shader 'water.fsh': error X3004"
+   },
+   {
+    "s": "L",
+    "t": "Hang or timeout before the crash",
+    "w": "The game froze or a task timed out shortly before closing.",
+    "x": "Look at what happened just before this line; check for drive, network or GPU stalls.",
+    "e": "line 15: [12:00:14] Render thread timed out after 30s"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the NVIDIA graphics driver",
+    "w": "The faulting code is in the NVIDIA driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver (DDU in safe mode), remove GPU overclocks, check temperatures.",
+    "e": "line 6: [12:00:05] nvoglv64.dll reported: shader program link ok"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the AMD graphics driver",
+    "w": "The faulting code is in the AMD driver, so the driver, GPU stability, or a bad request from the game is involved.",
+    "x": "Clean-install the latest driver, remove GPU overclocks and undervolts, check temperatures.",
+    "e": "line 19: [12:00:18] amdvlk64.dll present"
+   },
+   {
+    "s": "M",
+    "t": "Mentions the Intel graphics driver",
+    "w": "The faulting code is in the Intel integrated-graphics driver.",
+    "x": "Update the Intel graphics driver; if you have a dedicated GPU, make sure the game uses it.",
+    "e": "line 20: [12:00:19] igdumdim64.dll present"
+   },
+   {
+    "s": "L",
+    "t": "Overlay or injected hook module",
+    "w": "A capture/overlay/injector DLL is loaded in the game process. These hook into rendering and commonly cause crashes.",
+    "x": "Turn off Steam/Discord/GeForce overlays, Afterburner/RTSS, ReShade and similar tools, then test again.",
+    "e": "line 4: [12:00:03] Injected graphics-hook64.dll (OBS)"
+   },
+   {
+    "s": "L",
+    "t": "Anti-cheat module involved",
+    "w": "An anti-cheat module is loaded. Conflicts with security software, drivers or injected tools can crash it.",
+    "x": "Repair the anti-cheat from the game launcher, close overlay and monitoring tools, add exclusions in your antivirus.",
+    "e": "line 5: [12:00:04] Loaded module EasyAntiCheat_x64.dll"
+   }
+  ],
+  "facts": [
+   [
+    "Lines read",
+    "23"
+   ]
+  ],
+  "key": [
+   "7: [12:00:06] Failed to compile shader 'water.fsh': error X3004",
+   "9: [12:00:08] java.lang.NullPointerException: Cannot invoke \"Block.getState()\"",
+   "10: [12:00:09] Caused by: java.lang.StackOverflowError",
+   "16: [12:00:15] Fatal error: EXCEPTION_ACCESS_VIOLATION (0xC0000005) at 0x00007FF6A01A2B3C",
+   "18: [12:00:17] D3D device removed: DXGI_ERROR_DEVICE_REMOVED",
+   "21: [12:00:20] Crash report written to crashes/2026-10-28.txt",
+   "22: [12:00:21] error: shutting down"
+  ],
+  "mods": [],
+  "stack": [],
+  "timeline": [],
+  "tree": [],
+  "treeTruncated": false
+ }
+}

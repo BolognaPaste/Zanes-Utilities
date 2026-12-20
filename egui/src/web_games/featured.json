@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fbwg6",
+    "title": "Fireboy and Watergirl 6",
+    "category": "2 Player",
+    "tags": "Arcade,Fire,Water,2 Player,Fireboy,Watergirl",
+    "url": "https://html5.gamemonetize.co/cym6sfm8kebf73562van2bwa2tdz4prh/",
+    "thumb": "https://img.gamemonetize.com/cym6sfm8kebf73562van2bwa2tdz4prh/512x384.jpg",
+    "description": "Teamwork puzzle platformer: collect the diamonds and get both characters to the exit.",
+    "instructions": "Fireboy: arrow keys. Watergirl: W A S D.",
+    "width": 900,
+    "height": 600
+  },
+  {
+    "id": "fbwgforest",
+    "title": "Forest Fireboy and Watergirl",
+    "category": "Puzzle",
+    "tags": "Arcade,Fire,Water,Multiplayer,Fireboy,Watergirl",
+    "url": "https://html5.gamemonetize.co/1xvemgqh10s5oag3rrvukaeny2fd7ekk/",
+    "thumb": "https://img.gamemonetize.com/1xvemgqh10s5oag3rrvukaeny2fd7ekk/512x384.jpg",
+    "description": "Fireboy and Watergirl in a forest temple: push boxes, press switches and cooperate to get through.",
+    "instructions": "Mouse click or tap to play.",
+    "width": 1280,
+    "height": 720
+  }
+]

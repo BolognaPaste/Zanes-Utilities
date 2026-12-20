@@ -132,7 +132,8 @@ const nodeFiles = [
   'playwright.config.js',
   'scripts/**/*.js',
   'test/**/*.js',
-  'tests/**/*.js'
+  'tests/**/*.js',
+  'egui/tests/**/*.js'
 ];
 
 const rules = {
@@ -160,7 +161,9 @@ module.exports = [
       'mumble/**',
       'coverage/**',
       'test-results/**',
-      'playwright-report/**'
+      'playwright-report/**',
+      '.claude/**',
+      'egui/target/**'
     ]
   },
   { files: ['**/*.js'], languageOptions: { ecmaVersion: 2023, sourceType: 'script' }, rules },
@@ -176,5 +179,8 @@ module.exports = [
   { files: ['crash-worker.js'], languageOptions: { globals: { self: 'readonly' } } },
   { files: nodeFiles, languageOptions: { globals: node } },
   // Callbacks passed to page.evaluate run in the app window.
-  { files: ['tests/e2e/**/*.js'], languageOptions: { globals: browser } }
+  {
+    files: ['tests/e2e/**/*.js', 'egui/tests/**/*.js'],
+    languageOptions: { globals: { ...browser, scanFile: 'readonly', File: 'readonly' } }
+  }
 ];
