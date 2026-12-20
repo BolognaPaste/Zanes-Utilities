@@ -1,110 +1,66 @@
 # Changelog
 
-All notable changes to Zane's Utilities. Format follows [Keep a Changelog](https://keepachangelog.com/).
+[Download the Windows build](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1) · [User guide](docs/GUIDE.md) · [All releases](https://github.com/BolognaPaste/Zanes-Utilities/releases)
 
-## [Unreleased]
+## [3.0.0-alpha.1 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1) — 2026-12-20
 
-### Repository cleanup
+**14 tools · Windows x64 · First native Rust release**
 
-- Added a root Cargo workspace. Run `cargo run --release` from the repository root to open the app.
-- The Rust app in `egui/` is now the only desktop build. Removed the old Electron app, installer configuration, npm setup and PowerShell helpers.
-- Moved the browser chat client and icon into native assets. Local builds can use `egui/tools/ffmpeg.exe`.
-- Added a Windows CI build, a downloadable executable artifact and an isolated test against the previous version.
-- Added a screenshot gallery and [user guide](docs/GUIDE.md).
+Launch a favorite game, compare two crash reports, or mirror an Android phone without leaving your desktop toolkit. Version 3 brings all 14 tools into a single Rust executable with a new interactive waterfront.
 
-### Native rewrite (Rust + egui)
+![Cyberdeck Home with a neon city, suspension bridge and quick-launch cards](docs/home.png)
 
-Added
+### 🌆 Take Cyberdeck for a spin
 
-- `egui/` now includes all 14 tools in Rust with egui (`zanes-utilities` 3.0.0-alpha.1). It runs without Electron or Node.
-- Settings has interactive theme previews, separate sections for FMHY shortcuts and ad blocking, and a diagnostics preview
-  with local JSON export. Home counts the native tools directly from navigation.
-- App shell: navigation for all 14 tools, Home page with live scan numbers, and the same dark theme as the Electron app.
-- SSH terminal with six tabs, host fingerprint verification, saved profiles, password and private key authentication,
-  keyboard-interactive prompts, a resizable color terminal and SFTP file transfers.
-- Phone Link with Android device selection, scrcpy mirroring, quick controls, screenshots, recording and confirmed APK installs.
-- Driver updater with native Windows Update scans, selected updates, restore point requests, installation reports, searchable
-  installed drivers, manufacturer comparisons and signature checks for NVIDIA downloads.
-- FMHY directory and four customizable shortcuts with reusable WebView2 pop-outs, navigation controls, ad and tracker filtering,
-  weekly filter updates and an offline cache.
-- Media player with embedded Jellyfin, local video scanning, artwork, card and list views, search, fullscreen playback,
-  automatic queue advance, optional FFmpeg audio conversion and a Windows default player fallback.
-- Game crash analyzer: minidumps, crash logs and XML reports (Unreal CrashContext, Windows Error Reporting, Event Log exports, DxDiag), with
-  the same rules and wording as `crash-core.js` and `xml-deep.js`. Files are read on a background thread and can be dropped onto the window.
-- Past scans: the last 30 scans, comparison of two scans, delete and clear.
-- File shredder: the same five passes, protected folders and wording as `shred-ipc.js`. Creation times, attributes and hidden data streams
-  are handled with direct Windows calls, so the PowerShell helper is gone. Files and folders can be dropped onto the page.
-- The shredder guard also checks where a path really leads, so a link or short (8.3) name pointing into a protected folder is refused.
-- Cyberdeck now draws a layered skyline, suspension bridge and animated water behind every page. Click the Home sky for fireworks,
-  drag the status ticker or choose **View skyline** for an unobstructed view. Press **Esc** to return. The updated cards and
-  navigation retain quick launch, pointer effects and click ripples. The sidebar still offers the Bridge skin and Motion controls.
-- Encrypted vault: the same `.zvault` format as `vault-ipc.js` (scrypt, AES-256-GCM in 1 MB chunks, encrypted file names), so vaults move
-  freely between the two apps. Create, open, add files and folders (also by dropping them on the page), extract, remove, change password,
-  lock, and the lock after 10 minutes without a vault task. The idle lock runs on its own timer, so it fires even when the window is
-  minimised.
-- App lock: the same `app-lock.json` format and scrypt hash as `lock-ipc.js`, so a password set in either app unlocks the other. The
-  app starts locked when a password is set and locks from the padlock in the menu, Ctrl+L, Settings, or after 1 to 60 minutes without
-  keyboard or mouse use. Wrong passwords are throttled as in the original (a 5 s wait from the fifth, doubling up to 5 minutes). While
-  locked nothing of the app is drawn, and an open vault is locked too (its keys are wiped the moment the lock engages).
-- Data protection: scan history, shredding totals and settings are encrypted twice with AES-256-GCM, in the same file format as
-  `secure-store.js` (an inner layer, and an outer layer that pads every file to a multiple of 4 KB to hide its size). The keys sit in a
-  random place under the data folder next to three decoys and move to a new place at every start, as in `keystore.js`. Windows (DPAPI)
-  protects them, or a password of your own. With a password, the app starts locked, nothing is read or written until it is entered, and
-  it is the app lock password too. Plain files from earlier builds are encrypted at the next start.
-- Settings page: Appearance (skin and motion), App lock (turn on, change password, auto-lock, turn off) and Data protection (switch
-  between the Windows account and a password).
-- File dialogs now open on their own thread, still tied to the main window, so the window keeps drawing while one is open. A dialog that
-  is open when the app locks has its answer thrown away.
-- Beta Chat/VoiceChat: the chat server with the same rules, wording and web API as `chat-core.js` and `chat-server.js`, serving the same
-  web client, so friends join from a browser, the Electron app or the native app. Channels, messages (with day breaks, grouping and
-  links), members, typing, unread counts, deleting messages, removing people, server and host names, channel editing and the join
-  password. The internet link starts cloudflared and the voice section runs Mumble's server and opens Mumble, as in the Electron app.
-  "Join a friend's server" connects to a server run by either app and keeps the same identity on the next join. The saved chat
-  (`chat/state.json`) has the same format, byte for byte, and is encrypted by data protection with the other chat and Mumble files. The
-  server, the internet link and the voice server stop when the app closes.
-- Game library: finds installed Steam games (Steam is found through Windows, and every Steam library it lists is searched, on any drive)
-  and Epic games, and lists game `.exe` files you add, each with a name you choose. Favorites, collections, filters, sort, search, the
-  right-click menu, Properties and the two-click "Clear library" work with the same wording as `app.js`. The library is saved as
-  `library.json` in the same shape as `app.js`'s `gca-library` storage and is encrypted by data protection, with the saved folders.
-  Play opens Steam and Epic games through `steam://` and Epic launcher links and starts other games' `.exe` directly from its own
-  folder (the Electron app could only save a `.bat` launcher for them). Only Steam, Epic and Steam store links and full `.exe` paths
-  can be opened. Steam artwork comes from Steam's cache on this PC or from Steam's servers, and downloaded pictures are kept encrypted.
-  The stores and folders you searched are checked again at start and each time the page opens. Home shows up to six favorites for
-  one-click launch.
-- Game optimizer with native Windows hardware detection, gaming ratings, tips, three recommendation goals, Windows tweaks,
-  per-game GPU preferences and automatic Unreal Engine settings. Separate undo controls restore Windows settings and original
-  game files. Tests compare ratings and settings with the Electron app across 97 hardware configurations, compare INI edits
-  byte for byte and exercise apply and undo with a simulated registry, power plans and temporary game files.
-- Web games with GameMonetize categories, search, featured games, thumbnail loading, ad blocking and opt-in adult listings.
-  GameMonetize and Coolmath each open in a separate WebView2 player with reload and fullscreen controls. Locking or closing the
-  main app closes its players.
-- A golden test runs 17 fixture files through both analyzers and requires identical results. The shredder tests shred
-  real files in throwaway temp folders. A vault test, a lock test and a data protection test swap files (and, for data protection, key
-  files and passwords) with the Electron code in both directions. The chat tests swap state files with `chat-core.js` both ways, have the
-  Electron chat client join the native server and the native client join the Electron server, and run the internet link against a
-  stand-in for cloudflared. The game library tests parse Steam and Epic files, search throwaway folders laid out like Steam and Epic, and
-  check merging, filters, sorting, names, sizes and the encrypted library files. They never start a game or use the network.
-  Page tests click through the shredder, vault, lock, settings, chat, game library, game optimizer and web games.
+Move the pointer to shift the skyline. Click the sky over Home to launch fireworks, drag the status ticker to catch a number, or choose **View skyline** to hide the panels. Press **Esc** to return. Prefer a quieter desktop? Switch to **Bridge** or turn off **Motion**.
 
-Fixed
+### 🎮 From the first launch to the last crash
 
-- Home: a long value on a tool card no longer runs into its label.
-- The navigation list scrolls when the window is too short to show it all.
-- Password fields: Ctrl+Z can no longer bring back a password the app has already used and cleared (egui keeps an undo history for
-  every text field, password fields included). Found in a security review of the app lock.
-- Auto-lock while a file dialog was open: the dialog used to freeze the window, so the lock screen could not appear and the dialog's
-  answer (for example a folder to extract vault files into) was still acted on. Found in the same review.
-- Data protection: when the keys cannot start, an encrypted file is no longer replaced by an empty plain one (the Electron app
-  still does this). The note for a forgotten data password now says to delete both `zu-loc.bin` and `app-lock.json`: deleting
-  only the first, as the Electron app advises, leaves the app locked with the same password.
-- Password fields with a Show button were about 12 px wider than their space, so each one pushed its Settings card a little wider and
-  the card's right edge ran off the window.
-- Chat, internet link: the error shown under the switch is replaced when a later attempt fails for another reason (the Electron app kept
-  the first message, for example "Start the server first." after the server had started).
-- Chat, joining a friend's server: the app connects over IPv4 only, as both apps' servers listen on IPv4. Trying an IPv6 address first
-  (for `localhost` or a PC name) cost about two seconds per connection on Windows before it was refused.
-- Game library: a game you remove, or a library you clear, now stays out until you search for that store or folder again. The Electron
-  app searched its saved folders again 1.5 s after every start and brought those games back.
+| Tool | What changed |
+| --- | --- |
+| **Game library** | Pin up to six favorites to Home. Launch Steam, Epic and standalone games directly. Removed games stay out until you search again. |
+| **Game optimizer** | Choose Best looks, Balanced or Smoothest play. Review recommendations for your hardware and undo Windows tweaks and Unreal settings independently. |
+| **Crash analyzer** | Drop in a minidump, log or XML report. Pick two of your last 30 scans to compare faulting modules, exception codes and likely causes. |
+
+### 🎬 Watch, play and stay connected
+
+- **Media player** browses local video folders and Jellyfin. Filter a queue, switch to fullscreen or use FFmpeg to repair audio in a temporary copy.
+- **Web games** opens every game in its own player window. Coolmath and GameMonetize keep separate browser profiles.
+- **FMHY** gives you four shortcuts, reusable pop-out windows and weekly filter updates.
+- **Chat & voice** lets friends join from a browser. Host voice with Mumble or use cloudflared for an optional public chat link.
+
+### 🛠️ Your PC, phone and servers
+
+- **Driver updater** searches installed drivers, compares manufacturer versions and shows the result of each selected Windows Update installation.
+- **Phone Link** mirrors Android over USB. Control the phone, capture a screenshot or record an MKV with scrcpy.
+- **SSH terminal** supports six tabs, host fingerprint checks, private keys, keyboard-interactive sign-in and SFTP transfers.
+
+### 🔐 Privacy and fixes
+
+- **Encrypted vault** opens existing `.zvault` files. Locking the app also locks an open vault.
+- **App lock** works with <kbd>Ctrl</kbd> + <kbd>L</kbd> or an idle timer. It stays responsive while a file picker is open. Undo can no longer recover a cleared password.
+- **File shredder** checks both the configured and resolved Windows paths so a protected folder is still recognized through a junction or short name.
+- **Settings** adds theme previews, filter controls and a local diagnostics preview. **Home → Manage data** lets you clear shredding totals or reset the native profile.
+- **Chat** ignores delayed responses from a session you’ve left, so reconnecting no longer lets an old request take over the new session.
+
+### 📦 Moving from 2.7.0
+
+This is an **alpha**. It uses a separate profile at `%APPDATA%\Zanes Utilities Native`. Your old profile stays in place. Add your game folders again and open existing vault files directly.
+
+The desktop app runs without Electron or Node.js. Web features and video playback use Microsoft Edge WebView2. FFmpeg, scrcpy with ADB, Mumble and cloudflared are optional and supplied separately. See the [setup guide](docs/GUIDE.md) for details.
+
+<details>
+<summary><strong>For contributors · Building and testing</strong></summary>
+
+The repository root is now a Cargo workspace. Run `cargo run --release` to open the app or `cargo build --locked --release` to produce the Windows executable under `egui/target/release`. The desktop build no longer includes the Electron shell, npm packages or installer scripts.
+
+The native suite checks 97 optimizer configurations, four INI examples and 17 crash analyzer fixtures. Separate [compatibility checks](egui/PARITY.md) exercise vaults, passwords, encrypted data, chat and SSH. The [Windows workflow](https://github.com/BolognaPaste/Zanes-Utilities/actions/workflows/ci.yml) checks formatting, runs Clippy and tests, then builds the executable.
+
+</details>
+
+[Compare all changes from 2.7.0](https://github.com/BolognaPaste/Zanes-Utilities/compare/v2.7.0...v3.0.0-alpha.1)
+
+---
 
 ## [2.7.0] - 2026-10-28
 

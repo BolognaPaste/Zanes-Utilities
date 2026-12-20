@@ -21,15 +21,16 @@
 
 ## Get the app
 
-**Version 3.0.0-alpha.1** brings all 14 tools to a native Rust desktop app. You can use the desktop app without Node or Electron. The [2.7.0 release](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v2.7.0) is the previous desktop version.
+**[3.0.0 Alpha 1 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1)** is the first native Rust prerelease. All 14 tools run without Node or Electron. Prefer the previous stable version? [Get 2.7.0](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v2.7.0).
 
 ### Windows x64
 
-1. Open [Windows builds](https://github.com/BolognaPaste/Zanes-Utilities/actions/workflows/ci.yml?query=branch%3Amain) and select a successful run on `main` from the Rust workflow.
-2. Under **Artifacts**, download **Zanes-Utilities-Windows-x64**. Sign in to GitHub if prompted.
-3. Extract the ZIP and open **zanes-utilities.exe**. Keep the executable in a folder of your choice.
+| Download | Getting started |
+| --- | --- |
+| [**Standalone EXE**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/Zanes.Utilities.3.0.0-alpha.1.exe) | Save the executable in a folder of your choice and open it. |
+| [**Portable ZIP**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/Zanes.Utilities.3.0.0-alpha.1.Windows-x64.zip) | Extract the app, screenshots and offline guides together. Open `zanes-utilities.exe`. |
 
-If the artifact has expired or a build is still running, you can build the same code locally.
+[SHA-256 checksums](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Development builds](https://github.com/BolognaPaste/Zanes-Utilities/actions/workflows/ci.yml?query=branch%3Amain)
 
 ### Build from source
 
