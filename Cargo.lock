@@ -6065,7 +6065,7 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "gethostname",
- "getrandom 0.3.4",
+ "getrandom 0.4.3",
  "hkdf 0.12.4",
  "httparse",
  "if-addrs",
