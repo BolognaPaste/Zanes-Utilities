@@ -17,7 +17,7 @@ base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
 eframe = { version = "0.37", default-features = false, features = ["glow", "default_fonts", "clipboard", "accesskit"] }
 gethostname = "1"
-getrandom = "0.3"
+getrandom = "0.4"
 hkdf = "0.12"
 httparse = "1"
 if-addrs = "0.15"
