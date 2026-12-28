@@ -1,6 +1,61 @@
 # Changelog
 
-[Download the Windows build](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1) · [User guide](docs/GUIDE.md) · [All releases](https://github.com/BolognaPaste/Zanes-Utilities/releases)
+[Download the Windows build](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0) · [User guide](docs/GUIDE.md) · [All releases](https://github.com/BolognaPaste/Zanes-Utilities/releases)
+
+## [3.0.0 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0) — 2026-12-28
+
+**WINDOWS x64　·　14 TOOLS　·　FIRST STABLE RUST RELEASE**
+
+Launch a favorite game, find out why it crashed, and compare the last two reports from one desktop app. Version 3 replaces the Electron desktop with a native Rust executable.
+
+[Download the EXE](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/Zanes.Utilities.3.0.0.exe)　·　[Portable ZIP](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/Zanes.Utilities.3.0.0.Windows-x64.zip)　·　[SHA-256 checksums](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/SHA256SUMS.txt)
+
+---
+
+### 01　Your desktop after dark
+
+Move the pointer to shift the skyline. Click the sky to launch fireworks, or choose **View skyline** to watch the waterfront without the panels. For a quieter desktop, switch off **Motion** or try the **Bridge** theme.
+
+Home now gives each tool a one-line introduction. Pin up to six favorite games for quick access.
+
+### 02　One encrypted profile
+
+Settings, saved SSH hosts, chat, scan history, game artwork and optimizer backups now live in **`Zanes.zudb`**. The app verifies the imported records before removing the old files.
+
+| How you use the app | How to protect your profile |
+| --- | --- |
+| On this PC | The default uses your Windows account and hardware ID. |
+| Across PCs | Enable **Settings → App lock** on the original PC. Close the app, then copy the database to an empty profile folder. |
+| At a shared desk | Set an idle timeout or press **Ctrl+L** to lock the app. |
+
+> [!IMPORTANT]
+> Enable App lock **before** replacing hardware or reinstalling Windows. Keep your password safe. There is no password reset. Browser sessions, downloads, external tools and vault files stay separate.
+
+### 03　Same filters, separate game windows
+
+GameMonetize and Coolmath now share FMHY’s nine filter lists. Each player shows its blocking mode and how many requests it blocked. The lists refresh weekly, and basic blocking works while the first download finishes.
+
+Open **Settings → Ad blocker** to refresh the lists or change either switch. Reopen games after changing the switch.
+
+### 04　Coming from 2.7?
+
+| What you want to do | Where to start |
+| --- | --- |
+| Tune a game | **Game optimizer** recommends graphics settings and lets you undo game and Windows changes separately. |
+| Track down a recurring crash | **Crash analyzer** ranks likely causes. **Past scans** compares two reports side by side. |
+| Take a break | **Media player** opens local videos and Jellyfin. **Phone Link** mirrors Android over USB. |
+| Work remotely | **SSH terminal** supports six tabs, host verification and file transfers. |
+
+### 05　Upgrade notes
+
+- **Alpha 1 users** should back up `%APPDATA%\Zanes Utilities Native` before the first launch. Existing native profiles migrate automatically after any required password prompt.
+- **2.7 users** keep their separate Electron profile. Existing `.zvault` files can be opened directly.
+- **Windows requirements** include the WebView2 Runtime for games, FMHY and video playback. The ZIP includes the app and offline guides. Optional tools are separate.
+- **Dependency update** brings `cookie` to 0.18.3 for [GHSA-8wcq-xq25-7fhm](https://github.com/advisories/GHSA-8wcq-xq25-7fhm).
+
+---
+
+[User guide](https://github.com/BolognaPaste/Zanes-Utilities/blob/v3.0.0/docs/GUIDE.md)　·　[Changes since Alpha 1](https://github.com/BolognaPaste/Zanes-Utilities/compare/v3.0.0-alpha.1...v3.0.0)　·　[Complete 2.7 → 3.0 history](https://github.com/BolognaPaste/Zanes-Utilities/compare/v2.7.0...v3.0.0)
 
 ## [3.0.0-alpha.1 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1) — 2026-12-20
 

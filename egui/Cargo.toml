@@ -1,6 +1,6 @@
 [package]
 name = "zanes-utilities"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 edition = "2024"
 rust-version = "1.95"
 description = "Zane's Utilities, native (Rust + egui) rewrite"

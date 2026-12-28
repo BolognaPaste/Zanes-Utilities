@@ -6056,7 +6056,7 @@ dependencies = [
 
 [[package]]
 name = "zanes-utilities"
-version = "3.0.0-alpha.1"
+version = "3.0.0"
 dependencies = [
  "adblock",
  "aes-gcm 0.10.3",

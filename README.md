@@ -21,16 +21,16 @@
 
 ## Get the app
 
-**[3.0.0 Alpha 1 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0-alpha.1)** is the first native Rust prerelease. All 14 tools run without Node or Electron. Prefer the previous stable version? [Get 2.7.0](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v2.7.0).
+**[3.0.0 · Cyberdeck](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v3.0.0)** is the first stable native Rust release. All 14 tools run without Node or Electron. Prefer the previous stable version? [Get 2.7.0](https://github.com/BolognaPaste/Zanes-Utilities/releases/tag/v2.7.0).
 
 ### Windows x64
 
 | Download | Getting started |
 | --- | --- |
-| [**Standalone EXE**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/Zanes.Utilities.3.0.0-alpha.1.exe) | Save the executable in a folder of your choice and open it. |
-| [**Portable ZIP**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/Zanes.Utilities.3.0.0-alpha.1.Windows-x64.zip) | Extract the app, screenshots and offline guides together. Open `zanes-utilities.exe`. |
+| [**Standalone EXE**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/Zanes.Utilities.3.0.0.exe) | Save the executable in a folder of your choice and open it. |
+| [**Portable ZIP**](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/Zanes.Utilities.3.0.0.Windows-x64.zip) | Extract the app and offline guides together. Open `zanes-utilities.exe`. |
 
-[SHA-256 checksums](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0-alpha.1/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Development builds](https://github.com/BolognaPaste/Zanes-Utilities/actions/workflows/ci.yml?query=branch%3Amain)
+[SHA-256 checksums](https://github.com/BolognaPaste/Zanes-Utilities/releases/download/v3.0.0/SHA256SUMS.txt) · [Release notes](CHANGELOG.md) · [Development builds](https://github.com/BolognaPaste/Zanes-Utilities/actions/workflows/ci.yml?query=branch%3Amain)
 
 ### Build from source
 
